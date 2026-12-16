@@ -26,25 +26,28 @@ function stepView(st, t, onSolved) {
   if (st.type === "say") { box.append(el("p", "say", st.text)); onSolved(); }
   if (st.type === "bars") { box.append(bar(st.parts, st.shaded), el("p", "caption", `${st.shaded}/${st.parts}`)); onSolved(); }
   const feedback = el("p", "feedback");
-  const answer = (ok, hint) => {
+  const answer = (ok, hint, btn) => {
     feedback.textContent = ok ? t.yes : `${t.again}${hint ? " " + hint : ""}`;
     feedback.className = `feedback ${ok ? "ok" : "no"}`;
+    box.querySelectorAll(".choice").forEach((b) => b.classList.remove("right", "wrong"));
+    btn?.classList.add(ok ? "right" : "wrong");
     if (ok) onSolved();
   };
+  const labelled = (f) => { const fig = el("figure", "fbar"); fig.append(bar(f.parts, f.shaded), el("figcaption", "", `${f.shaded}/${f.parts}`)); return fig; };
   if (st.type === "compare") {
     const pair = el("div", "pair");
-    pair.append(bar(st.left.parts, st.left.shaded), bar(st.right.parts, st.right.shaded));
+    pair.append(labelled(st.left), labelled(st.right));
     const btns = el("div", "choices");
     for (const k of ["left", "same", "right"]) {
       const b = el("button", "choice", t[k]);
-      b.addEventListener("click", () => answer(k === st.answer, st.hint));
+      b.addEventListener("click", () => answer(k === st.answer, st.hint, b));
       btns.append(b);
     }
     box.append(el("p", "prompt", st.prompt), pair, btns, feedback);
   }
   if (st.type === "choice") {
     const btns = el("div", "choices");
-    st.options.forEach((o, i) => { const b = el("button", "choice", o); b.addEventListener("click", () => answer(i === st.correct, st.hint)); btns.append(b); });
+    st.options.forEach((o, i) => { const b = el("button", "choice", o); b.addEventListener("click", () => answer(i === st.correct, st.hint, b)); btns.append(b); });
     box.append(el("p", "prompt", st.prompt), btns, feedback);
   }
   return box;

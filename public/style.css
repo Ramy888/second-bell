@@ -58,14 +58,28 @@ h2 { margin: 0 0 12px; font-size: 20px; display: flex; align-items: center; gap:
 .nexus ul { margin: 0; padding-left: 18px; }
 .nexus li.uf b { color: var(--uf); }
 footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 16px 24px; }
-/* Student tablet */
-.student main { max-width: 760px; }
-.big-activity { font-size: 24px; padding: 24px; min-height: 60vh; }
-.big-activity .choice, .big-activity .next { font-size: 22px; padding: 14px 20px; }
+/* Student tablet: the card fills the screen, everything big enough for a slow reader */
+.student main { max-width: 900px; min-height: 100vh; padding: 24px; }
+.big-activity { font-size: 30px; line-height: 1.45; padding: 32px; min-height: calc(100vh - 48px); margin: 0; display: flex; flex-direction: column; }
+.big-activity .step { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+.big-activity .say { font-size: 40px; text-align: center; }
+.big-activity .prompt { font-size: 32px; }
+.big-activity .bar { max-width: none; }
+.big-activity .fbar figcaption { font-size: 34px; }
+.big-activity .caption { font-size: 30px; }
+.big-activity .choices { gap: 14px; }
+.big-activity .choice { flex: 1 1 30%; font-size: 28px; padding: 22px 16px; border-radius: 16px; }
+.big-activity .feedback { font-size: 30px; text-align: center; min-height: 1.5em; }
+.big-activity .next { align-self: stretch; font-size: 30px; padding: 20px; border-radius: 16px; }
+.big-activity .progress { height: 14px; border-radius: 7px; }
+.fbar { margin: 0; text-align: center; }
+.fbar figcaption { font-weight: 700; font-size: 15px; }
+.choice.right { border-color: var(--ok); background: #ebfbee; font-weight: 700; }
+.choice.wrong { border-color: var(--no); background: #fff5f5; }
 .next { margin-top: 18px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: inherit; font-weight: 700; padding: 12px 20px; cursor: pointer; }
 .next:disabled { opacity: .4; }
 .progress { height: 8px; border-radius: 4px; background: var(--line); margin-bottom: 16px; position: relative; overflow: hidden; }
 .progress::after { content: ""; position: absolute; inset: 0; width: var(--p); background: var(--ok); }
-.done { font-size: 40px; text-align: center; }
+.done { font-size: 64px; text-align: center; margin: auto; }
 @media (max-width: 600px) { .top { padding: 12px 16px; } h1 { font-size: 22px; } .clock span { font-size: 30px; } .pair { grid-template-columns: 1fr; } }
 .pair + .choices { direction: ltr; } /* "left is bigger" sits under the left bar, in Arabic too */
