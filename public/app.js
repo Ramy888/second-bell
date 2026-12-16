@@ -48,6 +48,7 @@ async function readWorksheet(blob) {
   });
 }
 
+new MutationObserver(() => { $("goHint").hidden = !$("go").disabled || !!question; }).observe($("go"), { attributes: true, attributeFilter: ["disabled"] });
 $("photo").addEventListener("change", (e) => e.target.files[0] && readWorksheet(e.target.files[0]));
 $("sample").addEventListener("click", async () => readWorksheet(await (await fetch("/fixtures/worksheet-1.png")).blob()));
 
