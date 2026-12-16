@@ -121,6 +121,8 @@ function nexusPanel(totalMs) {
   $("nexus").hidden = false;
 }
 
+// fastest activity built by the agents (a safety-net activity is instant, so it would read as 0.0 s)
+const firstReady = (rs) => (Math.min(...(rs.some((x) => x.source === "agents") ? rs.filter((x) => x.source === "agents") : rs).map((x) => x.ms)) / 1000).toFixed(1);
 const changeBtn = el("button", "linkBtn", "Change");
 changeBtn.addEventListener("click", () => { document.body.classList.remove("boardMode"); $("s1").scrollIntoView(); });
 
@@ -151,13 +153,13 @@ $("go").addEventListener("click", async () => {
         if (type === "start") session = data.session;
         if (type === "result") { // show each child's activity the moment it is ready
           results.push(data); addResult(data, session);
-          $("goStatus").textContent = `${results.length} of ${picked.length} ready · first in ${(Math.min(...results.map((x) => x.ms)) / 1000).toFixed(1)} s`;
+          $("goStatus").textContent = `${results.length} of ${picked.length} ready · first in ${firstReady(results)} s`;
         }
         if (type === "done") {
           clearInterval(tick); $("clock").textContent = (data.ms / 1000).toFixed(1);
           const built = results.filter((r) => r.source === "agents").length;
           $("goStatus").className = "status done-strip";
-          $("goStatus").replaceChildren(el("b", "", `✅ ${results.length} of ${results.length} ready · first in ${(Math.min(...results.map((x) => x.ms)) / 1000).toFixed(1)} s, all in ${(data.ms / 1000).toFixed(1)} s`),
+          $("goStatus").replaceChildren(el("b", "", `✅ ${results.length} of ${results.length} ready · first in ${firstReady(results)} s, all in ${(data.ms / 1000).toFixed(1)} s`),
             el("span", "", `${built} built by the agents${built < results.length ? `, ${results.length - built} by the safety net` : ""} · every answer checked by code · approve each one to send it`));
           nexusPanel(data.ms);
         }
