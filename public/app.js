@@ -172,7 +172,7 @@ function nexusPanel(totalMs) {
 // fastest activity built by the agents (a safety-net activity is instant, so it would read as 0.0 s)
 const firstReady = (rs) => (Math.min(...(rs.some((x) => x.source === "agents") ? rs.filter((x) => x.source === "agents") : rs).map((x) => x.ms)) / 1000).toFixed(1);
 const changeBtn = el("button", "linkBtn", "Change");
-changeBtn.addEventListener("click", () => { document.body.classList.remove("boardMode"); document.querySelector("#s3 h2 .t").textContent = "Ring the second bell"; $("s1").scrollIntoView(); });
+changeBtn.addEventListener("click", () => { document.body.classList.remove("boardMode"); document.querySelector("#s3 h2 .t").textContent = "Ring the second bell"; document.querySelector("#s3 h2 .n").textContent = "3"; $("s1").scrollIntoView(); });
 
 $("go").addEventListener("click", async () => {
   const picked = learners.filter((l) => chosen.has(l.id));
@@ -183,6 +183,7 @@ $("go").addEventListener("click", async () => {
   $("summary").replaceChildren(mini, el("span", "q", `✓ Q${question.n ?? ""}: ${question.text}`), ...picked.map((l) => el("span", "miniChip", `✓ ${l.name}`)), changeBtn);
   document.body.classList.add("boardMode"); window.scrollTo(0, 0);
   document.querySelector("#s3 h2 .t").textContent = "Activities ready";
+  document.querySelector("#s3 h2 .n").textContent = "✓"; // a lone "3" read as "3 activities ready"
   $("nexus").hidden = true; served.length = 0;
   $("go").disabled = true; $("goStatus").className = "status"; $("goStatus").textContent = "Agents are building one activity per child…";
   const t0 = performance.now();
