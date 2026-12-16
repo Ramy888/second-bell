@@ -237,3 +237,17 @@ footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 16
 .timeline li { position: relative; }
 .timeline li + li::before { content: ""; position: absolute; left: 16px; top: -5px; height: 5px; border-left: 2px solid #ced4da; } /* joins the steps into one chain */
 .miniThumb { height: 46px; }
+/* Last polish: stacked fractions, listen button, start page without empty bands */
+.frac { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; vertical-align: middle; font-variant-numeric: tabular-nums; }
+.frac .num { border-bottom: 2px solid currentColor; padding: 0 .2em .05em; }
+.frac .den { padding: .05em .2em 0; }
+.big-activity .frac .num { border-bottom-width: 4px; }
+.spoken { display: flex; align-items: flex-start; gap: 14px; }
+.spoken p { margin: 0; flex: 1; }
+.listen { flex: none; width: 64px; height: 64px; border-radius: 50%; border: 2px solid #bac8ff; background: #edf2ff; font-size: 30px; cursor: pointer; }
+.listen:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.status:empty, .hint:empty { display: none; }
+body:not(.boardMode):not(.student) main { max-width: 860px; }
+body:not(.boardMode):not(.student) main { max-width: 980px; }
+body:not(.boardMode) .results, #board:empty { display: none; }
+.boardMode .preview .frac { line-height: .95; font-size: 12px; }
