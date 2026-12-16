@@ -1,7 +1,7 @@
 // Renders a checked activity spec as a small interactive lesson. Shared by teacher preview and student page.
 const T = {
-  en: { next: "Next", same: "The same", left: "Left is bigger", right: "Right is bigger", yes: "Yes! Well done.", again: "Not yet. Try again.", end: "You did it!" },
-  "ar-EG": { next: "اللي بعده", same: "زي بعض", left: "الشمال أكبر", right: "اليمين أكبر", yes: "برافو عليك!", again: "لسه، جرّب تاني.", end: "عملتها!" },
+  en: { step: "Step", of: "of", next: "Next", same: "The same", left: "Left is bigger", right: "Right is bigger", yes: "Yes! Well done.", again: "Not yet. Try again.", end: "You did it!" },
+  "ar-EG": { digits: true, step: "خطوة", of: "من", next: "اللي بعده", same: "زي بعض", left: "الشمال أكبر", right: "اليمين أكبر", yes: "برافو عليك!", again: "لسه، جرّب تاني.", end: "عملتها!" },
 };
 
 export function bar(parts, shaded) {
@@ -19,12 +19,14 @@ export function bar(parts, shaded) {
   return svg;
 }
 
+// Arabic activities write fractions with Arabic-Indic digits, as the model's Arabic text does.
+const frac = (t, n, d) => t.digits ? `${n.toLocaleString("ar-EG")}/${d.toLocaleString("ar-EG")}` : `${n}/${d}`;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 function stepView(st, t, onSolved) {
   const box = el("div", "step");
   if (st.type === "say") { box.append(el("p", "say", st.text)); onSolved(); }
-  if (st.type === "bars") { box.append(bar(st.parts, st.shaded), el("p", "caption", `${st.shaded}/${st.parts}`)); onSolved(); }
+  if (st.type === "bars") { box.append(bar(st.parts, st.shaded), el("p", "caption", frac(t, st.shaded, st.parts))); onSolved(); }
   const feedback = el("p", "feedback");
   const answer = (ok, hint, btn) => {
     feedback.textContent = ok ? t.yes : `${t.again}${hint ? " " + hint : ""}`;
@@ -33,7 +35,7 @@ function stepView(st, t, onSolved) {
     btn?.classList.add(ok ? "right" : "wrong");
     if (ok) onSolved();
   };
-  const labelled = (f) => { const fig = el("figure", "fbar"); fig.append(bar(f.parts, f.shaded), el("figcaption", "", `${f.shaded}/${f.parts}`)); return fig; };
+  const labelled = (f) => { const fig = el("figure", "fbar"); fig.append(bar(f.parts, f.shaded), el("figcaption", "", frac(t, f.shaded, f.parts))); return fig; };
   if (st.type === "compare") {
     const pair = el("div", "pair");
     pair.append(labelled(st.left), labelled(st.right));
@@ -63,7 +65,10 @@ export function renderActivity(root, spec, { compact = false } = {}) {
   let i = 0;
   const show = () => {
     root.innerHTML = "";
-    const progress = el("div", "progress"); progress.style.setProperty("--p", `${((i + 1) / spec.steps.length) * 100}%`);
+    const n = spec.steps.length, num = (x) => (t.digits ? x.toLocaleString("ar-EG") : x);
+    const progress = el("div", "progressRow");
+    const track = el("div", "progress"); track.style.setProperty("--p", `${((i + 1) / n) * 100}%`);
+    progress.append(track, el("span", "stepCount", `${t.step} ${num(i + 1)} ${t.of} ${num(n)}`));
     const next = el("button", "next", i === spec.steps.length - 1 ? t.end : t.next);
     next.disabled = true;
     next.addEventListener("click", () => { if (i < spec.steps.length - 1) { i++; show(); } else root.replaceChildren(el("p", "done", `⭐ ${t.end}`)); });
