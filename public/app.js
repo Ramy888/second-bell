@@ -81,8 +81,9 @@ function addEvent(e) {
   li.dataset.key = key; li.dataset.agent = e.agent;
   const head = el("span", "head", `${name} ${e.phase === "fail" ? "✗" : "✓"}`); head.append(el("span", "x"));
   li.append(head);
-  const bits = [e.served && `${e.served.replace("deepseek-v4p1-flash-", "deepseek-")}`, e.ms && `${(e.ms / 1000).toFixed(1)} s`, e.tps && `${e.tps} tok/s`].filter(Boolean).join(" · ");
-  if (bits) li.append(el("small", "meta", bits));
+  // model family per step (full id in the tooltip and in the Nexus panel above)
+  const bits = [e.served && `${e.served.split("-")[0]}${e.served.includes("ultrafast") ? " ⚡" : ""}`, e.ms && `${(e.ms / 1000).toFixed(1)} s`, e.tps && `${e.tps} tok/s`].filter(Boolean).join(" · ");
+  if (bits) li.append(Object.assign(el("small", "meta", bits), { title: e.served || "" }));
   if (e.note) li.append(el("small", "note", e.note));
   tl.append(li);
 }
@@ -91,8 +92,10 @@ function addResult(r, session) {
   const box = document.querySelector(`#col-${r.learner} .result`);
   const badge = el("p", `badge ${r.source}`, r.source === "agents" ? `✅ Ready in ${(r.ms / 1000).toFixed(1)} s · math verified` : `🛟 Safety net delivered · math verified`);
   if (r.source !== "agents") badge.append(el("small", "", r.reason));
-  const preview = el("div", "activity preview"); renderActivity(preview, r.spec, { compact: true });
-  document.querySelector(`#col-${r.learner} .previewBox`).replaceChildren(el("p", "previewLabel", "What the child will see"), preview);
+  const last = el("div", "activity preview"); renderActivity(last, { ...r.spec, steps: r.spec.steps.slice(-1) }, { compact: true });
+  const all = el("div", "activity preview"); renderActivity(all, r.spec, { compact: true });
+  const more = el("details", "allSteps"); more.append(el("summary", "", `See all ${r.spec.steps.length} steps`), all);
+  document.querySelector(`#col-${r.learner} .previewBox`).replaceChildren(el("p", "previewLabel", `The child will see · step ${r.spec.steps.length} of ${r.spec.steps.length}`), last, more);
   const approve = el("button", "btn", "Approve & send to tablet");
   approve.addEventListener("click", async () => {
     const a = await (await fetch("/api/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session, learner: r.learner }) })).json();
@@ -118,9 +121,15 @@ function nexusPanel(totalMs) {
   $("nexus").hidden = false;
 }
 
+const changeBtn = el("button", "linkBtn", "Change");
+changeBtn.addEventListener("click", () => { document.body.classList.remove("boardMode"); $("s1").scrollIntoView(); });
+
 $("go").addEventListener("click", async () => {
   const picked = learners.filter((l) => chosen.has(l.id));
   $("board").replaceChildren(...picked.map(column));
+  // Board mode: fold steps 1-2 into one line so the whole build happens on one screen
+  $("summary").replaceChildren(el("span", "", `Q${question.n ?? ""}: ${question.text} · ${picked.length} ${picked.length === 1 ? "child" : "children"}`), changeBtn);
+  document.body.classList.add("boardMode"); window.scrollTo(0, 0);
   $("nexus").hidden = true; served.length = 0;
   $("go").disabled = true; $("goStatus").className = "status"; $("goStatus").textContent = "Agents are building one activity per child…";
   const t0 = performance.now();

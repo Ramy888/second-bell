@@ -107,3 +107,60 @@ footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 16
 .done { font-size: 64px; text-align: center; margin: auto; }
 @media (max-width: 600px) { .top { padding: 12px 16px; } h1 { font-size: 22px; } .clock span { font-size: 30px; } .pair { grid-template-columns: 1fr; } }
 .pair + .choices { direction: ltr; } /* "left is bigger" sits under the left bar, in Arabic too */
+/* Board mode: after Go, steps 1-2 fold to one line and the board fits a laptop screen */
+.summary { display: none; }
+.boardMode #s1, .boardMode #s2, .boardMode #goHint { display: none; }
+.boardMode main { max-width: 1480px; padding-top: 12px; gap: 12px; }
+.boardMode .top { padding: 10px 28px; }
+.boardMode .tag { font-size: 15px; }
+.boardMode #s3 { padding: 12px 16px; }
+.boardMode .runbar { display: flex; align-items: center; gap: 14px; }
+.boardMode .runbar h2 { margin: 0; white-space: nowrap; }
+.boardMode .summary { display: block; flex: 1; margin: 0; color: var(--muted); font-size: 15px; }
+.boardMode .btn.big { font-size: 16px; padding: 8px 14px; }
+.linkBtn { border: 0; background: none; color: var(--bar); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; margin-left: 8px; }
+.boardMode .results { display: flex; gap: 12px; align-items: stretch; margin-top: 10px; }
+.boardMode .results > * { flex: 1; margin: 0; }
+.boardMode .done-strip { margin: 0; }
+.boardMode .board { margin-top: 10px; gap: 10px; }
+.boardMode .col { padding: 10px; }
+.boardMode .col h3 { margin-bottom: 2px; }
+.boardMode .badge { margin: 2px 0 6px; }
+.boardMode .timeline li { display: flex; flex-wrap: wrap; column-gap: 8px; align-items: baseline; padding: 3px 8px; }
+.boardMode .timeline small.meta { display: inline; }
+.boardMode .timeline small.note { flex-basis: 100%; }
+.boardMode .preview { padding: 8px; font-size: 15px; }
+.boardMode .preview .bar { max-width: 150px; }
+.boardMode .previewLabel { margin: 4px 0; }
+.allSteps summary { cursor: pointer; color: var(--bar); font-size: 14px; font-weight: 600; }
+.boardMode .tag { display: none; }
+.boardMode .done-strip { padding: 8px 14px; }
+.boardMode .done-strip b { font-size: 19px; }
+.boardMode .done-strip span { font-size: 15px; }
+.boardMode .nexus { padding: 8px 14px; font-size: 15px; }
+.boardMode .timeline li[data-agent="checker"].ok small.note { display: none; } /* the head already says the math passed */
+.boardMode .preview .prompt { font-size: 15px; }
+.boardMode .preview .bar { max-width: 120px; }
+.boardMode .preview .choice { padding: 4px 8px; font-size: 14px; }
+.boardMode .preview .step { margin-bottom: 0; }
+.boardMode .results > .done-strip { flex: 1.4; }
+.boardMode .done-strip span { font-size: 14px; }
+.boardMode .nexus h3 { font-size: 14px; margin: 0 0 2px; }
+.boardMode .nexus li { font-size: 14px; }
+.boardMode .badge small { display: none; } /* the reason is the Safety net row in the timeline */
+.boardMode .col { font-size: 15px; }
+.boardMode .preview .choices { flex-wrap: nowrap; gap: 4px; }
+.boardMode .preview .choice { padding: 3px 6px; font-size: 13px; white-space: nowrap; }
+.boardMode .preview .pair { gap: 6px; }
+.boardMode .preview .fbar figcaption { font-size: 13px; }
+.boardMode .top { padding: 6px 28px; }
+.boardMode h1 { font-size: 22px; }
+.boardMode .clock { display: flex; align-items: baseline; gap: 8px; }
+.boardMode .clock span { font-size: 30px; }
+.boardMode .timeline { gap: 3px; }
+.boardMode .timeline li { line-height: 1.35; }
+.preview .feedback:empty { display: none; }
+.boardMode .previewLabel { margin: 2px 0 3px; }
+.boardMode .approveBox { padding-top: 4px; }
+.boardMode .preview { margin-bottom: 4px; }
+.boardMode .col h3 { font-size: 16px; }

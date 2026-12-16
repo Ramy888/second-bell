@@ -34,11 +34,16 @@
     </section>
 
     <section class="panel" id="s3">
-      <h2><span class="n">3</span> Ring the second bell</h2>
-      <button class="btn big" id="go" disabled>🔔 Make their activities</button>
+      <div class="runbar">
+        <h2><span class="n">3</span> Ring the second bell</h2>
+        <p class="summary" id="summary"></p>
+        <button class="btn big" id="go" disabled>🔔 Make their activities</button>
+      </div>
       <p class="hint" id="goHint">Add the worksheet first.</p>
-      <div class="status" id="goStatus"></div>
-      <div id="nexus" class="nexus" hidden></div>
+      <div class="results">
+        <div class="status" id="goStatus"></div>
+        <div id="nexus" class="nexus" hidden></div>
+      </div>
       <div id="board" class="board"></div>
     </section>
   </main>
