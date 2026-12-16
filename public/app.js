@@ -3,7 +3,7 @@ import { renderActivity } from "/render.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const AGENT = { builder: "🛠️ Builder", checker: "🧮 Code check", examiner: "🔍 Examiner", repair: "🩹 Repair", fallback: "🛟 Safety net (code)" };
+const AGENT = { builder: "🛠️ Builder", checker: "🧮 Math check (code)", examiner: "🔍 Examiner", repair: "🩹 Repair", fallback: "🛟 Safety net (code)" };
 
 let question = null;
 const learners = await (await fetch("/api/learners")).json();
@@ -59,7 +59,7 @@ $("photo").addEventListener("change", (e) => e.target.files[0] && readWorksheet(
 $("sample").addEventListener("click", async () => readWorksheet(await (await fetch("/fixtures/worksheet-1.png")).blob()));
 
 // Every child's column has the same five slots in the same order, so columns compare row by row.
-const SLOTS = [["builder", "🛠️ Builder"], ["check", "🧮 Code check"], ["examiner", "🔍 Examiner"], ["repair", "🩹 Repair"], ["recheck", "🧮 Code recheck"]];
+const SLOTS = [["builder", "🛠️ Builder"], ["check", "🧮 Math check (code)"], ["examiner", "🔍 Examiner"], ["repair", "🩹 Repair"], ["recheck", "🧮 Recheck (code)"]];
 function column(l) {
   const col = el("article", "col"); col.id = `col-${l.id}`;
   const tl = el("ol", "timeline");
@@ -87,7 +87,7 @@ function addEvent(e) {
   if (!col) return;
   if (e.served) served.push(e);
   const st = col.dataset, slot = (s) => col.querySelector(`[data-slot="${s}"]`);
-  const rate = e.out && e.out < 100 ? `${e.out} tokens` : e.tps && `${e.tps} tok/s`; // tok/s on a tiny reply is mostly time to first token
+  const rate = e.out && e.out < 100 ? `short reply, ${e.out} tokens` : e.tps && `${e.tps} tok/s`; // tok/s on a tiny reply is mostly time to first token
   const meta = [e.served && e.served.split("-")[0], e.ms && `${(e.ms / 1000).toFixed(1)} s`, rate].filter(Boolean).join(" · ");
   if (e.phase === "start" && e.agent !== "fallback") {
     if (e.agent === "repair") st.repairing = "1";
@@ -96,10 +96,6 @@ function addEvent(e) {
   if (e.agent === "builder") return e.phase === "fail" ? set(slot("builder"), "fail", "✕", meta, e.error) : set(slot("builder"), "ok", "✓", meta);
   if (e.agent === "checker") {
     const s = slot(st.repairing ? "recheck" : "check");
-    if (e.phase === "done" && st.repairing) { // the issue is resolved: the Examiner row stops looking like an open warning
-      const ex = slot("examiner");
-      if (ex.className === "issue") { ex.className = "resolved"; ex.querySelector(".mark").textContent = ex.querySelector(".mark").textContent.replace("→ Repair", "→ fixed"); }
-    }
     if (e.phase === "done") return set(s, "ok", st.repairing && st.needFix ? "✓ fixed" : "✓");
     if (slot("builder").className === "fail" && !st.repairing) return set(s, "skipped", "skipped"); // nothing to check: the Builder row says why
     if (e.note === "no activity") return set(s, "skipped", "skipped"); // nothing to check: the Builder row says why
@@ -123,7 +119,7 @@ function addEvent(e) {
     // steps that never got an activity fold into one muted line, so the column reads: failed → retried → safety net
     const idle = [...col.querySelectorAll(".timeline li.pending, .timeline li.run, .timeline li.skipped")];
     if (idle.length) {
-      const names = idle.map((li) => li.querySelector(".head").textContent.replace(/^\S+\s/, ""));
+      const names = idle.map((li) => li.querySelector(".head").textContent.replace(/^\S+\s/, "").replace(" (code)", ""));
       idle.forEach((li) => li.remove());
       const sk = el("li", "skipped"); sk.dataset.slot = "skipped";
       sk.append(el("span", "head", `Skipped: ${names.join(" · ")}`), el("span", "mark"), el("small", "meta"), el("div", "note", "the safety-net template was checked by code in advance"));

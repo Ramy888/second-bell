@@ -232,9 +232,6 @@ footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 16
 /* Fable round 3 */
 .drill[hidden], .drillTag[hidden] { display: none; }
 .drillTag { margin-left: auto; margin-right: 14px; align-self: center; font-size: 13px; font-weight: 700; color: #1c3d7a; background: #e7f5ff; border: 1px solid #a5d8ff; border-radius: 999px; padding: 2px 10px; }
-.timeline li.resolved { background: #fff; border-color: var(--line); }
-.timeline li.resolved .mark { color: var(--ok); }
-.timeline li.resolved .note { color: var(--muted); }
 .timeline .meta { font-size: 13px; color: #495057; }
 .timeline { position: relative; }
 .timeline li { position: relative; }
