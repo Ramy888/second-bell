@@ -54,7 +54,7 @@ $("sample").addEventListener("click", async () => readWorksheet(await (await fet
 
 function column(l) {
   const col = el("article", "col"); col.id = `col-${l.id}`;
-  col.append(el("h3", "", l.label), el("div", "result"), el("ol", "timeline"), el("div", "previewBox"));
+  col.append(el("h3", "", l.label), el("div", "result"), el("ol", "timeline"), el("div", "previewBox"), el("div", "approveBox"));
   return col;
 }
 
@@ -70,6 +70,7 @@ function addEvent(e) {
   const same = e.phase === "fail" && [...tl.children].find((x) => x.dataset.key === key);
   if (same) { same.dataset.n = +(same.dataset.n || 1) + 1; same.querySelector(".x").textContent = ` ×${same.dataset.n}`; return; }
   const name = e.agent === "checker" && tl.querySelector('[data-agent="checker"]') ? "🧮 Recheck (code)" : AGENT[e.agent];
+  if (e.agent === "checker" && e.phase === "done") tl.querySelectorAll("li.fail").forEach((x) => { x.className = "fixed"; x.title = "failed, then repaired and rechecked"; });
   const li = el("li", e.phase === "fail" ? "fail" : "ok");
   li.dataset.key = key; li.dataset.agent = e.agent;
   const head = el("span", "head", `${name} ${e.phase === "fail" ? "✗" : "✓"}`); head.append(el("span", "x"));
@@ -92,7 +93,8 @@ function addResult(r, session) {
     const link = el("a", "link", "📲 Open on the child's tablet"); link.href = a.url; link.target = "_blank";
     approve.replaceWith(link);
   });
-  box.append(badge, approve);
+  box.append(badge);
+  document.querySelector(`#col-${r.learner} .approveBox`).replaceChildren(approve);
 }
 
 function nexusPanel(totalMs) {

@@ -36,7 +36,6 @@ footer p { margin: 0 0 6px; }
 .timeline .head { font-weight: 600; }
 .timeline small.meta { font-size: 12px; }
 .result { margin-bottom: 8px; }
-.result .btn { width: 100%; justify-content: center; }
 .badge small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
 .previewLabel { margin: 10px 0 4px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .activity.preview { background: #f8f9fb; }
@@ -45,6 +44,10 @@ footer p { margin: 0 0 6px; }
 .done-strip b { font-size: 22px; color: var(--ok); }
 .timeline li.run { color: var(--muted); animation: pulse 1s infinite alternate; }
 .timeline li.fail { border-color: #ffc9c9; background: #fff5f5; }
+.timeline li.fixed { border-color: #ffe066; background: #fff9db; }
+.timeline li.fixed .head::after { content: " → fixed"; color: #a36a00; font-weight: 600; }
+.approveBox .btn { width: 100%; justify-content: center; }
+.board { align-items: start; }
 .timeline small { display: block; color: var(--muted); overflow-wrap: anywhere; }
 .timeline small.note { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 @keyframes pulse { to { opacity: .5; } }
