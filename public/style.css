@@ -76,10 +76,7 @@ footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 16
 /* Student tablet: the card fills the screen, everything big enough for a slow reader */
 .student main { max-width: 900px; min-height: 100vh; padding: 24px; }
 .big-activity { font-size: 30px; line-height: 1.45; padding: 32px; min-height: calc(100vh - 48px); margin: 0; display: flex; flex-direction: column; }
-.big-activity { justify-content: center; }
-.big-activity .progressRow { margin-bottom: auto; }
-.big-activity .step { display: flex; flex-direction: column; gap: 22px; }
-.big-activity .next { margin-top: 28px; margin-bottom: auto; }
+.big-activity .step { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
 .big-activity .say { font-size: 40px; text-align: center; }
 .big-activity .prompt { font-size: 32px; }
 .big-activity .bar { max-width: none; }
