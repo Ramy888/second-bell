@@ -60,3 +60,16 @@ In the 3/4 vs 2/3 run with reasoning, the code Checker caught one Builder activi
 - **The cap explains only the worst class.** The other slow classes in the uncapped run (16.5, 13.0, 12.3 s build) came from steps Auto routed to GLM 5.3 (17 GLM calls vs 5 in the capped run, at ~75 vs ~310 tok/s) and from chains needing two repairs. Most of the 10.9 → 7.9 s difference is routing and load, not the cap. Quote both runs.
 - Repair without reasoning was faster but sloppier: 7 chains needed a second repair, and 2 children got the safety-net activity. `low` was within run-to-run noise of the default, so Repair keeps its default reasoning (simpler; 2-3 of ~40 repair calls still hit the 3,000-token cap).
 - Load varies a lot: the same code measured 7.1 s median at 04:00 Cairo and 10.9 s at 15:40. Compare runs taken close together.
+
+## Each child timed separately, and the Builder's step count (2026-12-16 ~16:20 Cairo, Ultra-fast ON)
+Each child's activity now goes to the teacher the moment it's ready (no waiting for the slowest child), so the bench records seconds per child. Question 3/4 vs 2/3, 10 runs each.
+
+| Run | First child ready (median) | Per child, median: visual · reading · arabic · foundation | Slowest child (median / max) | Children needing 2 repairs | "needs 3-6 steps" check failures | Ultra-fast tok/s (median) |
+|---|---|---|---|---|---|---|
+| Before (`perchild-3v4`) | 7.3 s | 7.3 · 11.3 · 11.0 · 12.6 s | 14.8 / 22.1 s | 6/40 | 14 | 176 |
+| Builder asked for 4-5 steps (`perchild-steps-3v4`) | **5.2 s** | **6.3 · 6.3 · 5.9 · 6.8 s** | **8.0 / 16.9 s** | 1/40 | 3 | 261 |
+
+- Found by timing each child: the Builder often wrote 7-9 steps (5 of 16 Builder replies over 6, mostly "missing basics"), failing the code check and costing an extra Repair round (~3.4 s each). Asking for 4 or 5 steps in both the system and user message: 1 of 16 over 6 in a Builder-only check.
+- Load also improved between the two runs (Ultra-fast median 176 → 261 tok/s), so not all of the gain is the prompt; the check-failure count (14 → 3) is the part the prompt explains.
+- Still on every chain: the Examiner found something to fix in 36 of 37 reviews, so nearly every child gets one Repair round (Builder → Examiner → Repair ≈ 3 sequential model calls).
+- 40/40 built by the agents in both runs.
