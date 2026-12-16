@@ -44,12 +44,15 @@ footer p { margin: 0 0 6px; }
 .done-strip b { font-size: 22px; color: var(--ok); }
 .timeline li.run { color: var(--muted); animation: pulse 1s infinite alternate; }
 .timeline li.fail { border-color: #ffc9c9; background: #fff5f5; }
+.timeline li.skipped { color: var(--muted); border-style: dashed; }
 .timeline li.fixed { border-color: #ffe066; background: #fff9db; }
 .timeline li.fixed .head::after { content: " → fixed"; color: #a36a00; font-weight: 600; }
 .approveBox .btn { width: 100%; justify-content: center; }
-.board { align-items: start; }
+.board { align-items: stretch; }
+.col { display: flex; flex-direction: column; }
+.approveBox { margin-top: auto; padding-top: 8px; }
 .timeline small { display: block; color: var(--muted); overflow-wrap: anywhere; }
-.timeline small.note { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.timeline small.note { font-size: 13px; color: #495057; }
 @keyframes pulse { to { opacity: .5; } }
 .badge { font-weight: 700; margin: 6px 0; }
 .badge.agents { color: var(--ok); }

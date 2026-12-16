@@ -63,6 +63,9 @@ function addEvent(e) {
   const tl = document.querySelector(`#col-${e.learner} .timeline`);
   if (!tl) return;
   if (e.served) served.push(e);
+  if (e.agent === "fallback" && e.phase !== "start" && !tl.querySelector('[data-agent="examiner"]')) { // say why the Examiner never ran
+    const skip = el("li", "skipped", "🔍 Examiner — skipped, no activity to review"); skip.dataset.agent = "examiner"; tl.append(skip);
+  }
   if (e.phase === "start") { tl.append(Object.assign(el("li", "run", `${AGENT[e.agent]} working…`), { id: `run-${e.learner}-${e.agent}` })); return; }
   document.getElementById(`run-${e.learner}-${e.agent}`)?.remove();
   // a repeated identical failure (e.g. Repair ✗ twice) is counted on one line instead of stacked
