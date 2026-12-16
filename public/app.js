@@ -3,7 +3,7 @@ import { renderActivity } from "/render.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const AGENT = { builder: "🛠️ Builder", checker: "🧮 Checker", examiner: "🔍 Examiner", repair: "🩹 Repair", fallback: "🛟 Safety net" };
+const AGENT = { builder: "🛠️ Builder", checker: "🧮 Math check (code)", examiner: "🔍 Examiner", repair: "🩹 Repair", fallback: "🛟 Safety net (code)" };
 
 let question = null;
 const learners = await (await fetch("/api/learners")).json();
@@ -54,7 +54,7 @@ $("sample").addEventListener("click", async () => readWorksheet(await (await fet
 
 function column(l) {
   const col = el("article", "col"); col.id = `col-${l.id}`;
-  col.append(el("h3", "", l.label), el("ol", "timeline"), el("div", "result"));
+  col.append(el("h3", "", l.label), el("div", "result"), el("ol", "timeline"), el("div", "previewBox"));
   return col;
 }
 
@@ -65,7 +65,15 @@ function addEvent(e) {
   if (e.served) served.push(e);
   if (e.phase === "start") { tl.append(Object.assign(el("li", "run", `${AGENT[e.agent]} working…`), { id: `run-${e.learner}-${e.agent}` })); return; }
   document.getElementById(`run-${e.learner}-${e.agent}`)?.remove();
-  const li = el("li", e.phase === "fail" ? "fail" : "ok", `${AGENT[e.agent]} ${e.phase === "fail" ? "✗" : "✓"}`);
+  // a repeated identical failure (e.g. Repair ✗ twice) is counted on one line instead of stacked
+  const key = `${e.agent}|${e.phase}|${e.note || ""}`;
+  const same = e.phase === "fail" && [...tl.children].find((x) => x.dataset.key === key);
+  if (same) { same.dataset.n = +(same.dataset.n || 1) + 1; same.querySelector(".x").textContent = ` ×${same.dataset.n}`; return; }
+  const name = e.agent === "checker" && tl.querySelector('[data-agent="checker"]') ? "🧮 Recheck (code)" : AGENT[e.agent];
+  const li = el("li", e.phase === "fail" ? "fail" : "ok");
+  li.dataset.key = key; li.dataset.agent = e.agent;
+  const head = el("span", "head", `${name} ${e.phase === "fail" ? "✗" : "✓"}`); head.append(el("span", "x"));
+  li.append(head);
   const bits = [e.served && `${e.served.replace("deepseek-v4p1-flash-", "deepseek-")}`, e.ms && `${(e.ms / 1000).toFixed(1)} s`, e.tps && `${e.tps} tok/s`].filter(Boolean).join(" · ");
   if (bits) li.append(el("small", "meta", bits));
   if (e.note) li.append(el("small", "note", e.note));
@@ -74,15 +82,17 @@ function addEvent(e) {
 
 function addResult(r, session) {
   const box = document.querySelector(`#col-${r.learner} .result`);
-  const badge = el("p", `badge ${r.source}`, r.source === "agents" ? `✅ Ready in ${(r.ms / 1000).toFixed(1)} s · math verified` : `🛟 Safety-net activity · ${r.reason}`);
-  const preview = el("div", "activity"); renderActivity(preview, r.spec, { compact: true });
+  const badge = el("p", `badge ${r.source}`, r.source === "agents" ? `✅ Ready in ${(r.ms / 1000).toFixed(1)} s · math verified` : `🛟 Safety net delivered · math verified`);
+  if (r.source !== "agents") badge.append(el("small", "", r.reason));
+  const preview = el("div", "activity preview"); renderActivity(preview, r.spec, { compact: true });
+  document.querySelector(`#col-${r.learner} .previewBox`).replaceChildren(el("p", "previewLabel", "What the child will see"), preview);
   const approve = el("button", "btn", "Approve & send to tablet");
   approve.addEventListener("click", async () => {
     const a = await (await fetch("/api/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session, learner: r.learner }) })).json();
     const link = el("a", "link", "📲 Open on the child's tablet"); link.href = a.url; link.target = "_blank";
     approve.replaceWith(link);
   });
-  box.append(badge, preview, approve);
+  box.append(badge, approve);
 }
 
 function nexusPanel(totalMs) {
@@ -96,8 +106,7 @@ function nexusPanel(totalMs) {
     li.prepend(el("b", "", m));
     list.append(li);
   }
-  const total = el("p", "", "Whole class done in "); total.append(el("b", "", `${(totalMs / 1000).toFixed(1)} s`), ".");
-  $("nexus").replaceChildren(el("h3", "", "Fireworks Nexus Auto picked the model for every step"), list, total);
+  $("nexus").replaceChildren(el("h3", "", "Fireworks Nexus Auto picked the model for every step"), list);
   $("nexus").hidden = false;
 }
 
@@ -105,7 +114,7 @@ $("go").addEventListener("click", async () => {
   const picked = learners.filter((l) => chosen.has(l.id));
   $("board").replaceChildren(...picked.map(column));
   $("nexus").hidden = true; served.length = 0;
-  $("go").disabled = true; $("goStatus").textContent = "Agents are building one activity per child…";
+  $("go").disabled = true; $("goStatus").className = "status"; $("goStatus").textContent = "Agents are building one activity per child…";
   const t0 = performance.now();
   const tick = setInterval(() => { $("clock").textContent = ((performance.now() - t0) / 1000).toFixed(1); }, 100);
   try {
@@ -126,7 +135,10 @@ $("go").addEventListener("click", async () => {
         if (type === "done") {
           clearInterval(tick); $("clock").textContent = (data.ms / 1000).toFixed(1);
           results.forEach((r) => addResult(r, data.session));
-          $("goStatus").textContent = `Done: ${results.filter((r) => r.source === "agents").length} of ${results.length} built by the agents and verified. Approve each one to send it.`;
+          const built = results.filter((r) => r.source === "agents").length;
+          $("goStatus").className = "status done-strip";
+          $("goStatus").replaceChildren(el("b", "", `✅ ${results.length} of ${results.length} activities ready in ${(data.ms / 1000).toFixed(1)} s`),
+            el("span", "", `${built} built by the agents${built < results.length ? `, ${results.length - built} by the safety net` : ""} · every answer checked by code · approve each one to send it`));
           nexusPanel(data.ms);
         }
       }
