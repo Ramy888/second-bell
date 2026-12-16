@@ -7,9 +7,12 @@ const AGENT = { builder: "🛠️ Builder", checker: "🧮 Math check (code)", e
 
 let question = null;
 const learners = await (await fetch("/api/learners")).json();
+// Made-up demo names, so the teacher sees children rather than categories (no real child data anywhere).
+const NAMES = { visual: "Omar", reading: "Mariam", arabic: "Youssef", foundation: "Nour" };
+for (const l of learners) l.name = NAMES[l.id] || l.label;
 const chosen = new Set(learners.map((l) => l.id));
 for (const l of learners) {
-  const c = el("button", "chip on", l.label);
+  const c = el("button", "chip on"); c.append(el("b", "", l.name), ` · ${l.label}`);
   c.setAttribute("aria-pressed", "true");
   c.addEventListener("click", () => {
     chosen.has(l.id) ? chosen.delete(l.id) : chosen.add(l.id);
@@ -65,7 +68,7 @@ function column(l) {
     li.append(el("span", "head", name), el("span", "mark"), el("small", "meta"), el("div", "note"));
     tl.append(li);
   }
-  const h = el("h3", "", l.label);
+  const h = el("h3", "", l.name); h.append(el("small", "need", l.label));
   col.append(h, el("div", "result"), tl, el("div", "previewBox"), el("div", "approveBox"));
   return col;
 }
@@ -167,7 +170,7 @@ $("go").addEventListener("click", async () => {
   $("board").replaceChildren(...picked.map(column));
   // Board mode: fold steps 1-2 into one line so the whole build happens on one screen
   const mini = Object.assign(el("img", "miniThumb"), { src: $("thumb").src, alt: "Worksheet photo" });
-  $("summary").replaceChildren(mini, el("span", "q", `✓ Q${question.n ?? ""}: ${question.text}`), ...picked.map((l) => el("span", "miniChip", `✓ ${l.label}`)), changeBtn);
+  $("summary").replaceChildren(mini, el("span", "q", `✓ Q${question.n ?? ""}: ${question.text}`), ...picked.map((l) => el("span", "miniChip", `✓ ${l.name}`)), changeBtn);
   document.body.classList.add("boardMode"); window.scrollTo(0, 0);
   $("nexus").hidden = true; served.length = 0;
   $("go").disabled = true; $("goStatus").className = "status"; $("goStatus").textContent = "Agents are building one activity per child…";
