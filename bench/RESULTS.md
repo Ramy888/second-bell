@@ -33,3 +33,15 @@ After fixes found by this bench (code-fenced JSON accepted, token caps raised, E
 - 3 Examiner replies hit their token cap; the chain carried on without that review (by design).
 
 Baseline (Ultra-fast OFF) still to run with the same command and label `standard` after 02:00 Dec 17.
+
+## Second question + Examiner without hidden reasoning (2026-12-16 ~04:17 Cairo, Ultra-fast ON)
+Found: DeepSeek V4.1 Flash spends 2,000-6,400 characters of hidden reasoning on a 3-item review, and sometimes hit the token cap with no answer. Nexus Auto accepts `reasoning_effort: "none"`; the Examiner now uses it (Builder and Repair keep reasoning).
+
+| Run (10 classes × 4 children each) | Median | Max | Under 12 s | Built by agents | Examiner failed | Examiner found problems |
+|---|---|---|---|---|---|---|
+| 3/4 vs 2/3, Examiner with reasoning | 9.8 s | 17.3 s | 9/10 | 40/40 | 9/40 | 31/40 |
+| 3/4 vs 2/3, Examiner `reasoning_effort: none` | **7.1 s** | **9.0 s** | **10/10** | 40/40 | **0/40** | 35/40 |
+| 1/2 vs 2/4, Examiner `reasoning_effort: none` | **7.2 s** | 10.5 s | 10/10 | 40/40 | 1 failed call overall | - |
+
+Raw: `bench/out/ultrafast-on-3v4-1797387246694.json`, `ultrafast-on-3v4-exnone-1797387385302.json`, `ultrafast-on-exnone-1797387464084.json`.
+In the 3/4 vs 2/3 run with reasoning, the code Checker caught one Builder activity that said 2/3 is bigger than 3/4; Repair fixed it before the teacher saw it.

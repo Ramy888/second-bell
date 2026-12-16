@@ -8,8 +8,9 @@ const ok = (content) => response(200, { choices: [{ message: { content } }], usa
 
 test("sends model auto and returns parsed JSON with the served model", async () => {
   let sent;
-  const r = await callAuto([{ role: "user", content: "hi" }], { key: "k", fetchImpl: async (url, init) => { sent = JSON.parse(init.body); return ok('{"a":1}'); } });
+  const r = await callAuto([{ role: "user", content: "hi" }], { key: "k", reasoningEffort: "none", fetchImpl: async (url, init) => { sent = JSON.parse(init.body); return ok('{"a":1}'); } });
   assert.equal(sent.model, "auto");
+  assert.equal(sent.reasoning_effort, "none");
   assert.equal(r.ok, true);
   assert.deepEqual(r.json, { a: 1 });
   assert.equal(r.served, "deepseek-v4p1-flash-1214-ultrafast");

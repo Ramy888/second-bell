@@ -68,3 +68,4 @@ footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 16
 .progress::after { content: ""; position: absolute; inset: 0; width: var(--p); background: var(--ok); }
 .done { font-size: 40px; text-align: center; }
 @media (max-width: 600px) { .top { padding: 12px 16px; } h1 { font-size: 22px; } .clock span { font-size: 30px; } .pair { grid-template-columns: 1fr; } }
+.pair + .choices { direction: ltr; } /* "left is bigger" sits under the left bar, in Arabic too */

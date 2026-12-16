@@ -7,8 +7,10 @@ import { adaptClass } from "../lib/agents.mjs";
 if (!process.env.FIREWORKS_API_KEY) throw new Error("FIREWORKS_API_KEY missing");
 const runs = Number(process.argv[2] || 10);
 const label = process.argv[3] || "run";
-const question = "Are 1/2 and 2/4 equivalent fractions? Explain why.";
-const target = { a: [1, 2], b: [2, 4] };
+// optional: node bench/run.mjs 10 label 3/4 2/3
+const [fa = "1/2", fb = "2/4"] = process.argv.slice(4);
+const target = { a: fa.split("/").map(Number), b: fb.split("/").map(Number) };
+const question = fa === "1/2" && fb === "2/4" ? "Are 1/2 and 2/4 equivalent fractions? Explain why." : `Which is bigger: ${fa} or ${fb}?`;
 const DEADLINE = 12000; // the classroom moment we promise; measured against it, not enforced here
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 

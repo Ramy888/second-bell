@@ -2,7 +2,7 @@
 
 **When a lesson doesn't land for some children, the teacher photographs the worksheet, picks who didn't get it and why, and each child gets their own checked activity before the class moves on.**
 
-Measured on 2026-12-16 (10 runs, Fireworks Nexus Auto with Ultra-fast on): **4 personalised, math-verified activities in a median 6.9 s (max 9.2 s), 40 of 40 built by the agents.** Details and raw data: [`bench/RESULTS.md`](bench/RESULTS.md).
+Measured on 2026-12-16 (20 class runs over two worksheet questions, Fireworks Nexus Auto with Ultra-fast on): **4 personalised, math-verified activities in a median 7.1-7.2 s, every class under 12 s, 80 of 80 built by the agents.** Details and raw data: [`bench/RESULTS.md`](bench/RESULTS.md).
 
 ## How it works
 
@@ -33,7 +33,7 @@ Activities are declarative JSON (`say`, `bars`, `choice`, `compare`) drawn by tr
 
 ## Why speed matters here
 
-Each child's chain is 3-5 model calls **in sequence**, so output speed adds up. The teacher has the minute while the class copies the next exercise. With Nexus Auto routing to `deepseek-v4p1-flash-1214-ultrafast` at a median 410 tok/s, the whole class is ready in about 7 s. Normal-speed numbers will be added after the baseline run.
+Each child's chain is 3-5 model calls **in sequence**, so output speed adds up. The teacher has the minute while the class copies the next exercise. With Nexus Auto routing to `deepseek-v4p1-flash-1214-ultrafast` at a median 300-410 tok/s, the whole class is ready in about 7 s. The Examiner runs with `reasoning_effort: "none"` (measured: median 9.8 s → 7.1 s, review failures 9 → 0). Normal-speed numbers will be added after the baseline run.
 
 ## Fireworks Nexus use
 
