@@ -31,6 +31,7 @@ test("if the model is down, the child still gets the verified template", async (
   const down = async () => ({ ok: false, error: "HTTP 503", ms: 1 });
   const r = await adaptForLearner({ question: q, target, learner: LEARNERS[0], llm: down });
   assert.equal(r.source, "template");
+  assert.equal(r.reason, "the model failed (HTTP 503)");
   assert.deepEqual(checkSpec(r.spec, target), []);
 });
 
