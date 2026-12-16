@@ -55,41 +55,73 @@ new MutationObserver(() => { $("goHint").hidden = !$("go").disabled || !!questio
 $("photo").addEventListener("change", (e) => e.target.files[0] && readWorksheet(e.target.files[0]));
 $("sample").addEventListener("click", async () => readWorksheet(await (await fetch("/fixtures/worksheet-1.png")).blob()));
 
+// Every child's column has the same five slots in the same order, so columns compare row by row.
+const SLOTS = [["builder", "🛠️ Builder"], ["check", "🧮 Math check (code)"], ["examiner", "🔍 Examiner"], ["repair", "🩹 Repair"], ["recheck", "🧮 Recheck (code)"]];
 function column(l) {
   const col = el("article", "col"); col.id = `col-${l.id}`;
-  col.append(el("h3", "", l.label), el("div", "result"), el("ol", "timeline"), el("div", "previewBox"), el("div", "approveBox"));
+  const tl = el("ol", "timeline");
+  for (const [slot, name] of SLOTS) {
+    const li = el("li", "pending"); li.dataset.slot = slot;
+    li.append(el("span", "head", name), el("span", "mark"), el("small", "meta"), el("div", "note"));
+    tl.append(li);
+  }
+  const h = el("h3", "", l.label);
+  col.append(h, el("div", "result"), tl, el("div", "previewBox"), el("div", "approveBox"));
   return col;
+}
+
+function set(li, cls, mark, meta = "", note = "", more = []) {
+  li.className = cls;
+  li.querySelector(".mark").textContent = mark;
+  li.querySelector(".meta").textContent = meta;
+  const n = li.querySelector(".note"); n.replaceChildren(...(note ? [note] : []));
+  if (more.length) { const d = el("details"); d.append(el("summary", "", `+${more.length} more`), ...more.map((m) => el("div", "", m))); n.append(d); }
 }
 
 const served = [];
 function addEvent(e) {
-  const tl = document.querySelector(`#col-${e.learner} .timeline`);
-  if (!tl) return;
+  const col = document.getElementById(`col-${e.learner}`);
+  if (!col) return;
   if (e.served) served.push(e);
-  if (e.agent === "fallback" && e.phase !== "start" && !tl.querySelector('[data-agent="examiner"]')) { // say why the Examiner never ran
-    const skip = el("li", "skipped", "🔍 Examiner — skipped, no activity to review"); skip.dataset.agent = "examiner"; tl.append(skip);
+  const st = col.dataset, slot = (s) => col.querySelector(`[data-slot="${s}"]`);
+  const meta = [e.served && e.served.split("-")[0], e.ms && `${(e.ms / 1000).toFixed(1)} s`, e.tps && `${e.tps} tok/s`].filter(Boolean).join(" · ");
+  if (e.phase === "start" && e.agent !== "fallback") {
+    if (e.agent === "repair") st.repairing = "1";
+    return set(slot(e.agent), "run", e.agent === "repair" && e.note !== "round 1" ? `working… (${e.note})` : "working…");
   }
-  if (e.phase === "start") { tl.append(Object.assign(el("li", "run", `${AGENT[e.agent]} working…`), { id: `run-${e.learner}-${e.agent}` })); return; }
-  document.getElementById(`run-${e.learner}-${e.agent}`)?.remove();
-  // a repeated identical failure (e.g. Repair ✗ twice) is counted on one line instead of stacked
-  const key = `${e.agent}|${e.phase}|${e.note || ""}`;
-  const same = e.phase === "fail" && [...tl.children].find((x) => x.dataset.key === key);
-  if (same) { same.dataset.n = +(same.dataset.n || 1) + 1; same.querySelector(".x").textContent = ` ×${same.dataset.n}`; return; }
-  const name = e.agent === "checker" && tl.querySelector('[data-agent="checker"]') ? "🧮 Recheck (code)" : AGENT[e.agent];
-  if (e.agent === "checker" && e.phase === "done") tl.querySelectorAll('li.fail[data-agent="checker"]').forEach((x) => { x.className = "fixed"; x.title = "failed, then repaired and rechecked"; });
-  const li = el("li", e.phase !== "fail" ? "ok" : e.agent === "examiner" ? "skipped" : "fail"); // the Examiner is optional: a failed review is skipped, not an error
-  li.dataset.key = key; li.dataset.agent = e.agent;
-  const head = el("span", "head", `${name} ${e.phase === "fail" ? "✗" : "✓"}`); head.append(el("span", "x"));
-  li.append(head);
-  // model family per step (full id in the tooltip and in the Nexus panel above)
-  const bits = [e.served && `${e.served.split("-")[0]}${e.served.includes("ultrafast") ? " ⚡" : ""}`, e.ms && `${(e.ms / 1000).toFixed(1)} s`, e.tps && `${e.tps} tok/s`].filter(Boolean).join(" · ");
-  if (bits) li.append(Object.assign(el("small", "meta", bits), { title: e.served || "" }));
-  if (e.note) li.append(el("small", "note", e.note));
-  tl.append(li);
+  if (e.agent === "builder") return e.phase === "fail" ? set(slot("builder"), "fail", "✕", meta, e.error) : set(slot("builder"), "ok", "✓", meta);
+  if (e.agent === "checker") {
+    const s = slot(st.repairing ? "recheck" : "check");
+    if (e.phase === "done") return set(s, "ok", st.repairing && st.needFix ? "✓ fixed" : "✓");
+    if (slot("builder").className === "fail" && !st.repairing) return set(s, "skipped", "skipped"); // nothing to check: the Builder row says why
+    if (e.note === "no activity") return set(s, "skipped", "skipped"); // nothing to check: the Builder row says why
+    st.needFix = "1";
+    return set(s, "fail", "✕", "", e.note);
+  }
+  if (e.agent === "examiner") {
+    if (e.phase === "fail") return set(slot("examiner"), "skipped", "skipped", meta, e.note);
+    const notes = e.note && e.note !== "no problems" ? e.note.split(" | ") : [];
+    if (!notes.length) return set(slot("examiner"), "ok", "✓ no problems", meta);
+    st.needFix = "1";
+    return set(slot("examiner"), "issue", `${notes.length} ${notes.length === 1 ? "issue" : "issues"} → Repair`, meta, notes[0], notes.slice(1));
+  }
+  if (e.agent === "repair") {
+    st.repairs = +(st.repairs || 0) + 1;
+    const n = st.repairs > 1 ? ` ×${st.repairs}` : "";
+    const same = e.error && slot("builder").querySelector(".note").textContent === e.error; // same cause as the Builder row: don't repeat it
+    return e.phase === "fail" ? set(slot("repair"), "fail", `✕${n}`, meta, same ? "" : e.error) : set(slot("repair"), "ok", `✓${n}`, meta);
+  }
+  if (e.agent === "fallback") {
+    col.querySelectorAll(".timeline li.pending, .timeline li.run").forEach((li) => set(li, "skipped", "skipped"));
+    const li = el("li", "safety"); li.dataset.slot = "fallback";
+    li.append(el("span", "head", "🛟 Safety net (code)"), el("span", "mark", "✓ delivered"), el("small", "meta"), el("div", "note"));
+    col.querySelector(".timeline").append(li);
+  }
 }
 
 function addResult(r, session) {
   const box = document.querySelector(`#col-${r.learner} .result`);
+  document.querySelectorAll(`#col-${r.learner} .timeline li.pending`).forEach((li) => set(li, "skipped", "not needed"));
   const badge = el("p", `badge ${r.source}`, r.source === "agents" ? `✅ Ready in ${(r.ms / 1000).toFixed(1)} s · math verified` : `🛟 Safety net delivered · math verified`);
   if (r.source !== "agents") badge.append(el("small", "", r.reason));
   const last = el("div", "activity preview"); renderActivity(last, { ...r.spec, steps: r.spec.steps.slice(-1) }, { compact: true });
@@ -109,15 +141,18 @@ function addResult(r, session) {
 function nexusPanel(totalMs) {
   const by = {};
   for (const e of served) (by[e.served] ??= []).push(e.tps);
-  const list = el("ul");
+  const tiles = el("div", "tiles");
   for (const [m, t] of Object.entries(by).sort((a, b) => b[1].length - a[1].length)) {
     const med = t.sort((x, y) => x - y)[Math.floor(t.length / 2)];
     const uf = m.includes("ultrafast");
-    const li = el("li", uf ? "uf" : "", ` — ${t.length} ${t.length === 1 ? "step" : "steps"}, median ${med} tok/s${uf ? " ⚡ Ultra-fast" : ""}`);
-    li.prepend(el("b", "", m));
-    list.append(li);
+    const tile = el("div", `tile${uf ? " uf" : ""}`);
+    const info = el("div", "info");
+    info.append(el("span", "model", m), el("small", "", `median of ${t.length} ${t.length === 1 ? "step" : "steps"}`));
+    if (uf) info.querySelector("small").append(" ", el("span", "ufBadge", "⚡ Ultra-fast"));
+    tile.append(el("b", "", `${med} tok/s`), info);
+    tiles.append(tile);
   }
-  $("nexus").replaceChildren(el("h3", "", "Fireworks Nexus Auto picked the model for every step"), list);
+  $("nexus").replaceChildren(el("h3", "", "Fireworks Nexus Auto picked the model for every step"), tiles);
   $("nexus").hidden = false;
 }
 
@@ -128,9 +163,11 @@ changeBtn.addEventListener("click", () => { document.body.classList.remove("boar
 
 $("go").addEventListener("click", async () => {
   const picked = learners.filter((l) => chosen.has(l.id));
+  $("go").classList.remove("again");
   $("board").replaceChildren(...picked.map(column));
   // Board mode: fold steps 1-2 into one line so the whole build happens on one screen
-  $("summary").replaceChildren(el("span", "", `Q${question.n ?? ""}: ${question.text} · ${picked.length} ${picked.length === 1 ? "child" : "children"}`), changeBtn);
+  const mini = Object.assign(el("img", "miniThumb"), { src: $("thumb").src, alt: "Worksheet photo" });
+  $("summary").replaceChildren(mini, el("span", "q", `✓ Q${question.n ?? ""}: ${question.text}`), ...picked.map((l) => el("span", "miniChip", `✓ ${l.label}`)), changeBtn);
   document.body.classList.add("boardMode"); window.scrollTo(0, 0);
   $("nexus").hidden = true; served.length = 0;
   $("go").disabled = true; $("goStatus").className = "status"; $("goStatus").textContent = "Agents are building one activity per child…";
@@ -162,6 +199,7 @@ $("go").addEventListener("click", async () => {
           $("goStatus").replaceChildren(el("b", "", `✅ ${results.length} of ${results.length} ready · first in ${firstReady(results)} s, all in ${(data.ms / 1000).toFixed(1)} s`),
             el("span", "", `${built} built by the agents${built < results.length ? `, ${results.length - built} by the safety net` : ""} · every answer checked by code · approve each one to send it`));
           nexusPanel(data.ms);
+          $("go").textContent = "🔔 Build again"; $("go").classList.add("again"); // Approve is now the teacher's next step
         }
       }
     }
