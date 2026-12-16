@@ -49,13 +49,14 @@ In the 3/4 vs 2/3 run with reasoning, the code Checker caught one Builder activi
 ## Photo → ready at commit 926d20b, and Repair settings (2026-12-16 ~15:40 Cairo, US daytime, Ultra-fast ON)
 `bench/run.mjs` now reads the sample worksheet photo first, so these times are **photo → 4 checked activities**. Question 3/4 vs 2/3, 10 runs each.
 
-| Run | Build median | Build max | Photo → ready median | Under 12 s | Built by agents | Worksheet read correctly |
-|---|---|---|---|---|---|---|
-| Before: Examiner uncapped (`head-ultrafast-3v4`) | 10.9 s | 20.8 s | 12.5 s | 6/10 | 39/40 | 10/10 |
-| **Examiner capped at 5 s, no retry** (`head-excap-3v4`, shipped) | **7.9 s** | **9.0 s** | **9.7 s** | **10/10** | **40/40** | 10/10 |
-| Experiment: also Repair `reasoning_effort: none` | 6.6 s | 7.2 s | 8.4 s | 10/10 | 38/40 | 10/10 |
-| Experiment: also Repair `reasoning_effort: low` | 7.0 s | 11.5 s | 8.7 s | 10/10 | 40/40 | 10/10 |
+| Run | Build median | Build max | Photo → ready median | Photo → ready under 12 s | Built by agents | Worksheet read correctly | GLM-served calls |
+|---|---|---|---|---|---|---|---|
+| Before: Examiner uncapped (`head-ultrafast-3v4`) | 10.9 s | 20.8 s | 12.5 s | 5/10 | 39/40 | 10/10 | 17 |
+| **Examiner capped at 5 s, no retry** (`head-excap-3v4`, shipped) | **7.9 s** | **9.0 s** | **9.7 s** | **10/10** (max 10.7 s) | **40/40** | 10/10 | 5 |
+| Experiment: also Repair `reasoning_effort: none` | 6.6 s | 7.2 s | 8.4 s | 10/10 | 38/40 | 10/10 | 5 |
+| Experiment: also Repair `reasoning_effort: low` | 7.0 s | 11.5 s | 8.7 s | 8/10 | 40/40 | 10/10 | 3 |
 
 - The uncapped run's slowest class waited 14.8 s on one Examiner call (median Examiner call 1.5 s). The Examiner is optional, so it is now cut at 5 s; the code checker still applies. In the capped run, 1 of 40 reviews was skipped this way.
+- **The cap explains only the worst class.** The other slow classes in the uncapped run (16.5, 13.0, 12.3 s build) came from steps Auto routed to GLM 5.3 (17 GLM calls vs 5 in the capped run, at ~75 vs ~310 tok/s) and from chains needing two repairs. Most of the 10.9 → 7.9 s difference is routing and load, not the cap. Quote both runs.
 - Repair without reasoning was faster but sloppier: 7 chains needed a second repair, and 2 children got the safety-net activity. `low` was within run-to-run noise of the default, so Repair keeps its default reasoning (simpler; 2-3 of ~40 repair calls still hit the 3,000-token cap).
 - Load varies a lot: the same code measured 7.1 s median at 04:00 Cairo and 10.9 s at 15:40. Compare runs taken close together.

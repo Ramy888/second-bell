@@ -76,8 +76,8 @@ function addEvent(e) {
   const same = e.phase === "fail" && [...tl.children].find((x) => x.dataset.key === key);
   if (same) { same.dataset.n = +(same.dataset.n || 1) + 1; same.querySelector(".x").textContent = ` ×${same.dataset.n}`; return; }
   const name = e.agent === "checker" && tl.querySelector('[data-agent="checker"]') ? "🧮 Recheck (code)" : AGENT[e.agent];
-  if (e.agent === "checker" && e.phase === "done") tl.querySelectorAll("li.fail").forEach((x) => { x.className = "fixed"; x.title = "failed, then repaired and rechecked"; });
-  const li = el("li", e.phase === "fail" ? "fail" : "ok");
+  if (e.agent === "checker" && e.phase === "done") tl.querySelectorAll('li.fail[data-agent="checker"]').forEach((x) => { x.className = "fixed"; x.title = "failed, then repaired and rechecked"; });
+  const li = el("li", e.phase !== "fail" ? "ok" : e.agent === "examiner" ? "skipped" : "fail"); // the Examiner is optional: a failed review is skipped, not an error
   li.dataset.key = key; li.dataset.agent = e.agent;
   const head = el("span", "head", `${name} ${e.phase === "fail" ? "✗" : "✓"}`); head.append(el("span", "x"));
   li.append(head);

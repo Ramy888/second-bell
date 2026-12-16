@@ -85,3 +85,17 @@ test("a slow Examiner is cut at 5 s without retry, and the board says it was ski
   const ex = events.find((e) => e.agent === "examiner" && e.phase === "fail");
   assert.match(ex.note, /skipped/);
 });
+
+test("a failed Repair does not count as addressing the Examiner's notes: Repair is tried again", async () => {
+  const good = (await adaptForLearner({ question: q, target, learner: LEARNERS[0], llm: async () => ({ ok: false, error: "down" }) })).spec; // a valid template spec
+  let repairCalls = 0;
+  const llm = async (m) => {
+    const sys = m[0]?.content || "";
+    if (/review a child fraction activity/.test(sys)) return { ok: true, json: { problems: ["too hard for this child"] }, ms: 1 };
+    if (/Fix this activity/.test(m.at(-1)?.content)) { repairCalls++; return repairCalls === 1 ? { ok: false, error: "model ran out of tokens" } : { ok: true, json: good, ms: 1 }; }
+    return { ok: true, json: good, ms: 1 };
+  };
+  const r = await adaptForLearner({ question: q, target, learner: LEARNERS[0], llm });
+  assert.equal(repairCalls, 2);
+  assert.equal(r.source, "agents");
+});

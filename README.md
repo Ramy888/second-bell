@@ -2,7 +2,7 @@
 
 **When a lesson doesn't land for some children, the teacher photographs the worksheet, picks who didn't get it and why, and each child gets their own checked activity before the class moves on.**
 
-Measured on 2026-12-16 (20 class runs over two worksheet questions, Fireworks Nexus Auto with Ultra-fast on): **4 personalised, math-verified activities in a median 7.1-7.2 s, every class under 12 s, 80 of 80 built by the agents.** From the worksheet photo to 4 checked activities, worksheet reading included: **median 9.7 s, 10 of 10 runs under 12 s** (10 runs, 2026-12-16 afternoon). Details and raw data: [`bench/RESULTS.md`](bench/RESULTS.md).
+Measured on 2026-12-16 (20 class runs over two worksheet questions, Fireworks Nexus Auto with Ultra-fast on): **4 personalised, math-verified activities in a median 7.1-7.2 s, every class under 12 s, 80 of 80 built by the agents.** From the worksheet photo to 4 checked activities, worksheet reading included: **median 9.7 s, 10 of 10 under 12 s** in one 10-run sample; an earlier sample the same afternoon, before the Examiner cap, measured 12.5 s and 5 of 10 (the gap is mostly which model Auto picked under load). Details and raw data: [`bench/RESULTS.md`](bench/RESULTS.md).
 
 ## How it works
 
@@ -33,7 +33,7 @@ Activities are declarative JSON (`say`, `bars`, `choice`, `compare`) drawn by tr
 
 ## Why speed matters here
 
-Each child's chain is 3-5 model calls **in sequence**, so output speed adds up. The teacher has the minute while the class copies the next exercise. With Nexus Auto routing to `deepseek-v4p1-flash-1214-ultrafast` at a median 300-410 tok/s, the whole class is ready in about 7 s. The Examiner runs with `reasoning_effort: "none"` (measured: median 9.8 s → 7.1 s, review failures 9 → 0). Normal-speed numbers will be added after the baseline run.
+Each child's chain is 3-5 model calls **in sequence**, so output speed adds up. The teacher has the minute while the class copies the next exercise. With Nexus Auto routing to `deepseek-v4p1-flash-1214-ultrafast` at a median 300-410 tok/s, the whole class is usually ready in 7-11 s (median build 7.1-10.9 s across samples). The Examiner runs with `reasoning_effort: "none"` (measured: median 9.8 s → 7.1 s, review failures 9 → 0). Normal-speed numbers will be added after the baseline run.
 
 ## Fireworks Nexus use
 
@@ -42,7 +42,7 @@ Each child's chain is 3-5 model calls **in sequence**, so output speed adds up. 
 
 ## Failure handling
 
-- 15 s timeout per call, one retry on 429/5xx, no retry on 4xx (`lib/llm.mjs`).
+- 15 s timeout per call, one retry on 429/5xx, no retry on 4xx (`lib/llm.mjs`). The optional Examiner review is cut at 5 s with no retry; the code checker still applies.
 - Invalid or cut-off JSON is reported, never thrown.
 - A child whose chain fails, can't be reached, or runs past the deadline gets the safety-net activity on time, with the reason shown.
 - **Failure drill:** tick "Failure drill" on the teacher page to cut the model for the first child and watch the safety net deliver.
@@ -53,7 +53,7 @@ Each child's chain is 3-5 model calls **in sequence**, so output speed adds up. 
 Needs Node 22+. No dependencies.
 
 ```bash
-npm test                 # 25 tests, offline
+npm test                 # 27 tests, offline
 npm run start:mock       # http://localhost:5173 with a fake model, no key needed
 FIREWORKS_API_KEY=... npm start          # real Nexus Auto
 FIREWORKS_API_KEY=... npm run bench -- 10 mylabel
