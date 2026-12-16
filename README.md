@@ -53,7 +53,7 @@ Each child's chain is 3-5 model calls **in sequence**, so output speed adds up. 
 Needs Node 22+. No dependencies.
 
 ```bash
-npm test                 # 24 tests, offline
+npm test                 # 25 tests, offline
 npm run start:mock       # http://localhost:5173 with a fake model, no key needed
 FIREWORKS_API_KEY=... npm start          # real Nexus Auto
 FIREWORKS_API_KEY=... npm run bench -- 10 mylabel

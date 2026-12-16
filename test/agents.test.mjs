@@ -71,3 +71,17 @@ test("the Reader runs without hidden reasoning, so a worksheet never fails on th
   await readWorksheet("data:image/png;base64,AAAA", async (m, o) => { opts = o; return { ok: true, json: { questions: [] } }; });
   assert.equal(opts.reasoningEffort, "none"); // measured: with reasoning, replies used 306-658+ tokens and sometimes hit the cap
 });
+
+test("a slow Examiner is cut at 5 s without retry, and the board says it was skipped", async () => {
+  const base = mockLlm(); let exOpts;
+  const llm = async (m, o) => {
+    if (/review a child fraction activity/.test(m[0]?.content)) { exOpts = o; return { ok: false, error: "timeout", ms: 5000 }; }
+    return base(m, o);
+  };
+  const events = [];
+  const r = await adaptForLearner({ question: q, target, learner: arabic, llm, emit: (e) => events.push(e) });
+  assert.equal(r.source, "agents");
+  assert.ok(exOpts.timeoutMs <= 5000 && exOpts.retries === 0); // measured: one Examiner call took 14.8 s (median 1.5 s)
+  const ex = events.find((e) => e.agent === "examiner" && e.phase === "fail");
+  assert.match(ex.note, /skipped/);
+});

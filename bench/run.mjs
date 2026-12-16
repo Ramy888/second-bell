@@ -1,8 +1,11 @@
 // Benchmark the real product chain (lib/agents.mjs) through Nexus Auto.
 // Usage: FIREWORKS_API_KEY=... node bench/run.mjs [runs=10] [label]
 // Writes bench/out/<label>-<time>.json and prints a summary. Every number it prints is measured.
-import { writeFileSync, mkdirSync } from "node:fs";
-import { adaptClass } from "../lib/agents.mjs";
+import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
+import { adaptClass, readWorksheet } from "../lib/agents.mjs";
+
+// each run starts from the sample worksheet photo, so the time is photo -> 4 checked activities
+const photo = "data:image/png;base64," + readFileSync(new URL("../fixtures/worksheet-1.png", import.meta.url)).toString("base64");
 
 if (!process.env.FIREWORKS_API_KEY) throw new Error("FIREWORKS_API_KEY missing");
 const runs = Number(process.argv[2] || 10);
@@ -17,9 +20,12 @@ const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 const all = [];
 for (let r = 0; r < runs; r++) {
   const events = [];
+  const t0 = performance.now();
+  const read = await readWorksheet(photo);
+  const readMs = performance.now() - t0;
   const out = await adaptClass({ question, target, deadlineMs: 60000, emit: (e) => events.push(e) });
-  all.push({ run: r, ms: out.ms, results: out.results.map(({ learner, source, ms, repairs, reason }) => ({ learner, source, ms, repairs, reason })), events });
-  console.log(`run ${r}: ${(out.ms / 1000).toFixed(1)} s, ${out.results.filter((x) => x.source === "agents").length}/4 by agents`);
+  all.push({ run: r, ms: out.ms, readMs, readOk: read.ok && read.questions.length === 3, readServed: read.meta?.served, results: out.results.map(({ learner, source, ms, repairs, reason }) => ({ learner, source, ms, repairs, reason })), events });
+  console.log(`run ${r}: read ${(readMs / 1000).toFixed(1)} s + build ${(out.ms / 1000).toFixed(1)} s, ${out.results.filter((x) => x.source === "agents").length}/4 by agents`);
 }
 
 const calls = all.flatMap((r) => r.events.filter((e) => e.served && e.phase !== "start"));
@@ -30,6 +36,9 @@ const summary = {
   medianClassSeconds: +(median(all.map((r) => r.ms)) / 1000).toFixed(1),
   minClassSeconds: +(Math.min(...all.map((r) => r.ms)) / 1000).toFixed(1),
   maxClassSeconds: +(Math.max(...all.map((r) => r.ms)) / 1000).toFixed(1),
+  medianReadSeconds: +(median(all.map((r) => r.readMs)) / 1000).toFixed(1),
+  readsCorrect: `${all.filter((r) => r.readOk).length}/${runs}`,
+  medianPhotoToReadySeconds: +(median(all.map((r) => r.readMs + r.ms)) / 1000).toFixed(1),
   classesWithin12s: `${all.filter((r) => r.ms <= DEADLINE).length}/${runs}`,
   activitiesByAgents: `${all.flatMap((r) => r.results).filter((x) => x.source === "agents").length}/${runs * 4}`,
   models: Object.fromEntries(Object.entries(by).map(([m, c]) => [m, { calls: c.length, medianTokPerSec: median(c.map((x) => x.tps)) }])),
