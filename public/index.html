@@ -12,6 +12,7 @@
       <h1>🔔 Second Bell</h1>
       <p class="tag">Every child who didn't get it gets their own checked activity before the class moves on.</p>
     </div>
+    <span id="drillTag" class="drillTag" hidden>Failure drill on</span>
     <div class="clock idle" aria-live="polite"><span id="clock">0.0</span><small>seconds to build</small></div>
   </header>
 
@@ -35,7 +36,7 @@
 
     <section class="panel" id="s3">
       <div class="runbar">
-        <h2><span class="n">3</span> Ring the second bell</h2>
+        <h2><span class="n">3</span> <span class="t">Ring the second bell</span></h2>
         <p class="summary" id="summary"></p>
         <button class="btn big" id="go" disabled>🔔 Make their activities</button>
       </div>
@@ -49,7 +50,7 @@
   </main>
   <footer>
     <p>Open-weight models through Fireworks Nexus Auto · every number checked by code · the teacher approves before any child sees it</p>
-    <label class="drill"><input type="checkbox" id="drill"> Demo: failure drill (cut the model for the first child)</label>
+    <label class="drill" hidden><input type="checkbox" id="drill"> Demo: failure drill (cut the model for the first child)</label>
   </footer>
   <script type="module" src="/app.js"></script>
 </body>

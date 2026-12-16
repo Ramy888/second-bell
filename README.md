@@ -45,7 +45,7 @@ Each child's chain is 3-5 model calls **in sequence**, so output speed adds up. 
 - 15 s timeout per call, one retry on 429/5xx, no retry on 4xx (`lib/llm.mjs`). The optional Examiner review is cut at 5 s with no retry; the code checker still applies.
 - Invalid or cut-off JSON is reported, never thrown.
 - A child whose chain fails, can't be reached, or runs past the deadline gets the safety-net activity on time, with the reason shown.
-- **Failure drill:** tick "Failure drill" on the teacher page to cut the model for the first child and watch the safety net deliver.
+- **Failure drill:** open the teacher page with `?demo` (or press D), tick "Failure drill" to cut the model for the first child and watch the safety net deliver.
 - Server: body size limit, image type check, static files only from `public/` and `fixtures/`.
 
 ## Run it
