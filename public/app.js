@@ -138,7 +138,7 @@ $("go").addEventListener("click", async () => {
     const res = await fetch("/api/adapt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: question.text, fractions: question.fractions, learners: [...chosen], drill: $("drill").checked }) });
     if (!res.ok) throw new Error((await res.json()).error);
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-    let buf = "", results = [];
+    let buf = "", results = [], session = null;
     for (;;) {
       const { value, done } = await reader.read();
       if (done) break;
@@ -148,13 +148,16 @@ $("go").addEventListener("click", async () => {
         const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
         const type = chunk.match(/^event: (\w+)/m)?.[1], data = JSON.parse(chunk.match(/^data: (.*)$/m)?.[1] || "null");
         if (type === "agent") addEvent(data);
-        if (type === "result") results.push(data);
+        if (type === "start") session = data.session;
+        if (type === "result") { // show each child's activity the moment it is ready
+          results.push(data); addResult(data, session);
+          $("goStatus").textContent = `${results.length} of ${picked.length} ready · first in ${(results[0].ms / 1000).toFixed(1)} s`;
+        }
         if (type === "done") {
           clearInterval(tick); $("clock").textContent = (data.ms / 1000).toFixed(1);
-          results.forEach((r) => addResult(r, data.session));
           const built = results.filter((r) => r.source === "agents").length;
           $("goStatus").className = "status done-strip";
-          $("goStatus").replaceChildren(el("b", "", `✅ ${results.length} of ${results.length} activities ready in ${(data.ms / 1000).toFixed(1)} s`),
+          $("goStatus").replaceChildren(el("b", "", `✅ ${results.length} of ${results.length} ready · first in ${(results[0].ms / 1000).toFixed(1)} s, all in ${(data.ms / 1000).toFixed(1)} s`),
             el("span", "", `${built} built by the agents${built < results.length ? `, ${results.length - built} by the safety net` : ""} · every answer checked by code · approve each one to send it`));
           nexusPanel(data.ms);
         }

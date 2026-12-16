@@ -25,7 +25,7 @@ for (let r = 0; r < runs; r++) {
   const readMs = performance.now() - t0;
   const out = await adaptClass({ question, target, deadlineMs: 60000, emit: (e) => events.push(e) });
   all.push({ run: r, ms: out.ms, readMs, readOk: read.ok && read.questions.length === 3, readServed: read.meta?.served, results: out.results.map(({ learner, source, ms, repairs, reason }) => ({ learner, source, ms, repairs, reason })), events });
-  console.log(`run ${r}: read ${(readMs / 1000).toFixed(1)} s + build ${(out.ms / 1000).toFixed(1)} s, ${out.results.filter((x) => x.source === "agents").length}/4 by agents`);
+  console.log(`run ${r}: read ${(readMs / 1000).toFixed(1)} s · ${out.results.map((x) => `${x.learner} ${(x.ms / 1000).toFixed(1)} s${x.source === "agents" ? "" : " (safety net)"}`).join(" · ")} · ${out.results.filter((x) => x.source === "agents").length}/4 by agents`);
 }
 
 const calls = all.flatMap((r) => r.events.filter((e) => e.served && e.phase !== "start"));
@@ -39,6 +39,10 @@ const summary = {
   medianReadSeconds: +(median(all.map((r) => r.readMs)) / 1000).toFixed(1),
   readsCorrect: `${all.filter((r) => r.readOk).length}/${runs}`,
   medianPhotoToReadySeconds: +(median(all.map((r) => r.readMs + r.ms)) / 1000).toFixed(1),
+  // each child's activity is shown the moment it is ready, so time per child matters, not only the slowest
+  medianFirstReadySeconds: +(median(all.map((r) => Math.min(...r.results.map((x) => x.ms)))) / 1000).toFixed(1),
+  medianSecondsPerChild: Object.fromEntries(all[0].results.map(({ learner }) => [learner, +(median(all.map((r) => r.results.find((x) => x.learner === learner).ms)) / 1000).toFixed(1)])),
+  maxSecondsPerChild: Object.fromEntries(all[0].results.map(({ learner }) => [learner, +(Math.max(...all.map((r) => r.results.find((x) => x.learner === learner).ms)) / 1000).toFixed(1)])),
   classesWithin12s: `${all.filter((r) => r.ms <= DEADLINE).length}/${runs}`,
   activitiesByAgents: `${all.flatMap((r) => r.results).filter((x) => x.source === "agents").length}/${runs * 4}`,
   models: Object.fromEntries(Object.entries(by).map(([m, c]) => [m, { calls: c.length, medianTokPerSec: median(c.map((x) => x.tps)) }])),

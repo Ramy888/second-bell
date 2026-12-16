@@ -59,3 +59,23 @@ test("static files are served, and nothing outside public/ or fixtures/ is", asy
   assert.equal((await fetch(base + "/..%2fserver.mjs")).status, 404);
   assert.equal((await fetch(base + "/%2e%2e/package.json")).status, 404);
 });
+
+test("each child's activity is sent the moment it is ready, and can be approved before the slowest child finishes", async () => {
+  const fast = mockLlm({ delayMs: 1 }), slowLlm = mockLlm({ delayMs: 400 });
+  const llm = (m, o) => (JSON.stringify(m).includes("reads slowly") ? slowLlm(m, o) : fast(m, o));
+  const s = makeServer({ llm }); await new Promise((r) => s.listen(0, r));
+  const b = `http://localhost:${s.address().port}`;
+  try {
+    const res = await fetch(b + "/api/adapt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: "Are 1/2 and 2/4 equivalent?", fractions: [[1, 2], [2, 4]], learners: ["visual", "reading"] }) });
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buf = "", session, first;
+    while (!first) { const { value, done } = await reader.read(); if (done) break; buf += value;
+      session ??= buf.match(/event: start\ndata: (.*)\n/)?.[1] && JSON.parse(buf.match(/event: start\ndata: (.*)\n/)[1]).session;
+      first = buf.match(/event: result\ndata: (.*)\n/)?.[1]; }
+    const r = JSON.parse(first);
+    assert.equal(r.learner, "visual");
+    assert.ok(!buf.includes("event: done"), "the first result arrives before the class is done");
+    assert.equal((await fetch(b + "/api/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session, learner: "visual" }) })).status, 200);
+    await reader.cancel();
+  } finally { s.close(); }
+});

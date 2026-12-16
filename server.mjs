@@ -54,12 +54,14 @@ export function makeServer({ llm = process.env.SECOND_BELL_MOCK ? mockLlm() : ca
         let open = true; req.on("close", () => { open = false; });
         const send = (type, data) => { if (open) res.write(`event: ${type}\ndata: ${JSON.stringify(data)}\n\n`); };
         const done = new Set();
+        const results = []; // filled as each child finishes, so an early activity can be approved at once
+        sessions.set(session, { question, results });
+        send("start", { session });
         const out = await adaptClass({
           question, target, learners: chosen, deadlineMs, llm, cut: drill ? chosen[0].id : null,
           emit: (e) => { if (!done.has(e.learner)) { send("agent", e); if (e.agent === "fallback") done.add(e.learner); } },
+          onResult: (r) => { done.add(r.learner); results.push(r); send("result", r); },
         });
-        sessions.set(session, { question, results: out.results });
-        for (const r of out.results) send("result", r);
         send("done", { session, ms: out.ms });
         return res.end();
       }
