@@ -15,9 +15,12 @@ for (const l of learners) {
     chosen.has(l.id) ? chosen.delete(l.id) : chosen.add(l.id);
     c.classList.toggle("on"); c.setAttribute("aria-pressed", String(chosen.has(l.id)));
     $("go").disabled = !question || !chosen.size;
+    pickedLine();
   });
   $("learners").append(c);
 }
+function pickedLine() { $("picked").textContent = `${chosen.size} ${chosen.size === 1 ? "child" : "children"} picked · one activity each`; }
+pickedLine();
 
 // Phone photos are large: shrink to 1600 px JPEG before upload.
 async function toDataUrl(blob) {
