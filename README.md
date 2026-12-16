@@ -67,7 +67,7 @@ On macOS with the Nexus CLI signed in, the key is in the Keychain:
 - Fractions only: comparing or matching two proper fractions with denominators up to 12.
 - Sessions and approved activities live in memory; restarting the server clears them.
 - No accounts: the student link is the only key to an activity.
-- Arabic is Egyptian colloquial written by the model; a native speaker has read samples, not every output.
+- Arabic is Egyptian colloquial written by the model; it has not yet been reviewed by a teacher who is a native speaker.
 
 ## Measured vs not measured
 
