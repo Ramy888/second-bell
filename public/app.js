@@ -73,7 +73,7 @@ function addEvent(e) {
 
 function addResult(r, session) {
   const box = document.querySelector(`#col-${r.learner} .result`);
-  const badge = el("p", `badge ${r.source}`, r.source === "agents" ? `✅ Ready in ${(r.ms / 1000).toFixed(1)} s · math verified` : `🛟 Safety-net activity (${r.reason})`);
+  const badge = el("p", `badge ${r.source}`, r.source === "agents" ? `✅ Ready in ${(r.ms / 1000).toFixed(1)} s · math verified` : `🛟 Safety-net activity · ${r.reason}`);
   const preview = el("div", "activity"); renderActivity(preview, r.spec, { compact: true });
   const approve = el("button", "btn", "Approve & send to tablet");
   approve.addEventListener("click", async () => {
