@@ -91,7 +91,7 @@ function nexusPanel(totalMs) {
   for (const [m, t] of Object.entries(by).sort((a, b) => b[1].length - a[1].length)) {
     const med = t.sort((x, y) => x - y)[Math.floor(t.length / 2)];
     const uf = m.includes("ultrafast");
-    const li = el("li", uf ? "uf" : "", ` — ${t.length} steps, median ${med} tok/s${uf ? " ⚡ Ultra-fast" : ""}`);
+    const li = el("li", uf ? "uf" : "", ` — ${t.length} ${t.length === 1 ? "step" : "steps"}, median ${med} tok/s${uf ? " ⚡ Ultra-fast" : ""}`);
     li.prepend(el("b", "", m));
     list.append(li);
   }
