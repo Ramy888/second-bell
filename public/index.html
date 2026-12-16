@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Second Bell — every child gets it before the class moves on</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>🔔 Second Bell</h1>
+      <p class="tag">Every child who didn't get it gets their own checked activity before the class moves on.</p>
+    </div>
+    <div class="clock" aria-live="polite"><span id="clock">0.0</span><small>seconds</small></div>
+  </header>
+
+  <main>
+    <section class="panel" id="s1">
+      <h2><span class="n">1</span> The question on the board</h2>
+      <div class="row">
+        <label class="btn">📷 Snap the worksheet<input id="photo" type="file" accept="image/*" capture="environment" hidden></label>
+        <button class="btn ghost" id="sample">Use the sample worksheet</button>
+      </div>
+      <img id="thumb" alt="Worksheet photo" hidden>
+      <p class="status" id="readStatus"></p>
+      <div id="questions" class="questions"></div>
+    </section>
+
+    <section class="panel" id="s2">
+      <h2><span class="n">2</span> Who didn't get it, and why</h2>
+      <div id="learners" class="chips"></div>
+    </section>
+
+    <section class="panel" id="s3">
+      <h2><span class="n">3</span> Ring the second bell</h2>
+      <button class="btn big" id="go" disabled>🔔 Make their activities</button>
+      <p class="status" id="goStatus"></p>
+      <div id="board" class="board"></div>
+      <div id="nexus" class="nexus" hidden></div>
+    </section>
+  </main>
+  <footer>Open-weight models through Fireworks Nexus Auto · every number checked by code · the teacher approves before any child sees it</footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

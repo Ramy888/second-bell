@@ -1,0 +1,15 @@
+{
+  "name": "second-bell",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Every child who didn't get it gets their own checked activity before the class moves on. Multi-agent, Fireworks Nexus Auto, Ultra-fast.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.mjs",
+    "start:mock": "SECOND_BELL_MOCK=1 node server.mjs",
+    "test": "node --test test/",
+    "bench": "node bench/run.mjs"
+  },
+  "license": "MIT"
+}

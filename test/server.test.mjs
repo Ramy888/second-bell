@@ -1,0 +1,52 @@
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { makeServer } from "../server.mjs";
+import { mockLlm } from "../lib/mock.mjs";
+import { checkSpec } from "../lib/checker.mjs";
+
+let server, base;
+before(async () => {
+  server = makeServer({ llm: mockLlm({ delayMs: 5 }) });
+  await new Promise((r) => server.listen(0, r));
+  base = `http://localhost:${server.address().port}`;
+});
+after(() => server.close());
+
+const post = (path, body) => fetch(base + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+test("teacher flow: read photo -> adapt (streamed) -> approve -> student opens it", async () => {
+  const read = await (await post("/api/read", { image: "data:image/png;base64,AAAA" })).json();
+  assert.equal(read.questions[0].supported, true);
+
+  const res = await post("/api/adapt", { question: read.questions[0].text, fractions: read.questions[0].fractions, learners: ["visual", "arabic"] });
+  assert.equal(res.headers.get("content-type"), "text/event-stream");
+  const text = await res.text();
+  const events = [...text.matchAll(/event: (\w+)\ndata: (.*)\n\n/g)].map((m) => ({ type: m[1], data: JSON.parse(m[2]) }));
+  assert.ok(events.some((e) => e.type === "agent" && e.data.agent === "checker" && e.data.phase === "fail"), "the checker caught the planted mistake live");
+  const results = events.filter((e) => e.type === "result").map((e) => e.data);
+  assert.deepEqual(results.map((r) => r.learner).sort(), ["arabic", "visual"]);
+  const { session } = events.find((e) => e.type === "done").data;
+
+  const { id, url } = await (await post("/api/approve", { session, learner: "arabic" })).json();
+  assert.equal(url, `/s.html?id=${id}`);
+  const act = await (await fetch(`${base}/api/activity/${id}`)).json();
+  assert.equal(act.spec.language, "ar-EG");
+  assert.deepEqual(checkSpec(act.spec, { a: [1, 2], b: [2, 4] }), []);
+});
+
+test("bad input gets a clear 4xx, never a crash", async () => {
+  assert.equal((await post("/api/read", { image: "http://evil/x.png" })).status, 400);
+  assert.equal((await post("/api/adapt", { question: "Draw a cat", fractions: [[1, 2]] })).status, 400);
+  assert.equal((await post("/api/approve", { session: "nope", learner: "visual" })).status, 404);
+  assert.equal((await fetch(`${base}/api/activity/nope`)).status, 404);
+  const raw = await fetch(base + "/api/read", { method: "POST", body: "{not json" });
+  assert.equal(raw.status, 400);
+});
+
+test("static files are served, and nothing outside public/ or fixtures/ is", async () => {
+  assert.equal((await fetch(base + "/")).status, 200);
+  assert.equal((await fetch(base + "/render.js")).status, 200);
+  assert.equal((await fetch(base + "/fixtures/worksheet-1.png")).status, 200);
+  assert.equal((await fetch(base + "/..%2fserver.mjs")).status, 404);
+  assert.equal((await fetch(base + "/%2e%2e/package.json")).status, 404);
+});

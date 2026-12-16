@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Second Bell — your activity</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="student">
+  <main><div id="activity" class="activity big-activity"><p>Loading…</p></div></main>
+  <script type="module">
+    import { renderActivity } from "/render.js";
+    const root = document.getElementById("activity");
+    const id = new URLSearchParams(location.search).get("id");
+    const r = await fetch(`/api/activity/${encodeURIComponent(id || "")}`);
+    if (!r.ok) root.textContent = "This activity is not available. Ask your teacher.";
+    else renderActivity(root, (await r.json()).spec);
+  </script>
+</body>
+</html>
