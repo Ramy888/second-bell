@@ -111,7 +111,7 @@ function addEvent(e) {
   }
   if (e.agent === "repair") {
     st.repairs = +(st.repairs || 0) + 1;
-    const n = st.repairs > 1 ? ` ×${st.repairs}` : "";
+    const n = st.repairs > 1 ? (e.phase === "fail" ? ` failed ${+st.repairs === 2 ? "twice" : `${st.repairs} times`}` : ` ×${st.repairs}`) : "";
     const same = e.error && slot("builder").querySelector(".note").textContent === e.error;
     return e.phase === "fail" ? set(slot("repair"), "fail", `✕${n}`, meta, same ? `tried again: same error` : e.error) : set(slot("repair"), "ok", `✓${n}`, meta);
   }
@@ -122,7 +122,7 @@ function addEvent(e) {
       const names = idle.map((li) => li.querySelector(".head").textContent.replace(/^\S+\s/, "").replace(" (code)", ""));
       idle.forEach((li) => li.remove());
       const sk = el("li", "skipped"); sk.dataset.slot = "skipped";
-      sk.append(el("span", "head", `Skipped: ${names.join(" · ")}`), el("span", "mark"), el("small", "meta"), el("div", "note", "nothing to check"));
+      sk.append(el("span", "head", `Skipped: ${names.join(" · ")}`), el("span", "mark"), el("small", "meta"), el("div", "note", "no agent activity; the safety-net template was checked by code in advance"));
       col.querySelector(".timeline").append(sk);
     }
     const li = el("li", "safety"); li.dataset.slot = "fallback";
@@ -134,7 +134,7 @@ function addEvent(e) {
 function addResult(r, session) {
   const box = document.querySelector(`#col-${r.learner} .result`);
   document.querySelectorAll(`#col-${r.learner} .timeline li.pending`).forEach((li) => set(li, "skipped", "not needed"));
-  const badge = el("p", `badge ${r.source}`, r.source === "agents" ? `✅ Ready in ${(r.ms / 1000).toFixed(1)} s · math verified` : `🛟 Safety net delivered ${r.ms < 100 ? "instantly" : `in ${(r.ms / 1000).toFixed(1)} s`} · math verified`);
+  const badge = el("p", `badge ${r.source}`, r.source === "agents" ? `✅ Ready in ${(r.ms / 1000).toFixed(1)} s · math verified` : `🛟 Safety net · math verified`);
   if (r.source !== "agents") badge.append(el("small", "", r.reason));
   const last = el("div", "activity preview"); renderActivity(last, { ...r.spec, steps: r.spec.steps.slice(-1) }, { compact: true });
   const all = el("div", "activity preview"); renderActivity(all, r.spec, { compact: true });
