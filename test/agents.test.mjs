@@ -65,3 +65,9 @@ test("the Reader turns a photo into questions", async () => {
   assert.equal(r.ok, true);
   assert.equal(r.questions.length, 2);
 });
+
+test("the Reader runs without hidden reasoning, so a worksheet never fails on the token cap", async () => {
+  let opts;
+  await readWorksheet("data:image/png;base64,AAAA", async (m, o) => { opts = o; return { ok: true, json: { questions: [] } }; });
+  assert.equal(opts.reasoningEffort, "none"); // measured: with reasoning, replies used 306-658+ tokens and sometimes hit the cap
+});
