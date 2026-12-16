@@ -2,7 +2,7 @@
 
 **When a lesson doesn't land for some children, the teacher photographs the worksheet, picks who didn't get it and why, and each child gets their own checked activity before the class moves on.**
 
-Measured on 2026-12-16 (20 class runs over two worksheet questions, Fireworks Nexus Auto with Ultra-fast on): **4 personalised, math-verified activities in a median 7.1-7.2 s, every class under 12 s, 80 of 80 built by the agents.** Details and raw data: [`bench/RESULTS.md`](bench/RESULTS.md).
+Measured on 2026-12-16 (20 class runs over two worksheet questions, Fireworks Nexus Auto with Ultra-fast on): **4 personalised, math-verified activities in a median 7.1-7.2 s, every class under 12 s, 80 of 80 built by the agents.** From the worksheet photo to 4 checked activities, worksheet reading included: **median 9.7 s, 10 of 10 runs under 12 s** (10 runs, 2026-12-16 afternoon). Details and raw data: [`bench/RESULTS.md`](bench/RESULTS.md).
 
 ## How it works
 
