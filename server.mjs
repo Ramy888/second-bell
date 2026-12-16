@@ -45,7 +45,7 @@ export function makeServer({ llm = process.env.SECOND_BELL_MOCK ? mockLlm() : ca
       }
 
       if (req.method === "POST" && url.pathname === "/api/adapt") {
-        const { question, fractions, learners } = await readBody(req);
+        const { question, fractions, learners, drill } = await readBody(req);
         const target = targetOf({ fractions });
         if (typeof question !== "string" || !target) return json(res, 400, { error: "Second Bell supports questions that compare two fractions (denominators 1-12)." });
         const chosen = Array.isArray(learners) && learners.length ? LEARNERS.filter((l) => learners.includes(l.id)) : LEARNERS;
@@ -55,7 +55,7 @@ export function makeServer({ llm = process.env.SECOND_BELL_MOCK ? mockLlm() : ca
         const send = (type, data) => { if (open) res.write(`event: ${type}\ndata: ${JSON.stringify(data)}\n\n`); };
         const done = new Set();
         const out = await adaptClass({
-          question, target, learners: chosen, deadlineMs, llm,
+          question, target, learners: chosen, deadlineMs, llm, cut: drill ? chosen[0].id : null,
           emit: (e) => { if (!done.has(e.learner)) { send("agent", e); if (e.agent === "fallback") done.add(e.learner); } },
         });
         sessions.set(session, { question, results: out.results });

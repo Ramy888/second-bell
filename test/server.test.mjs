@@ -34,6 +34,15 @@ test("teacher flow: read photo -> adapt (streamed) -> approve -> student opens i
   assert.deepEqual(checkSpec(act.spec, { a: [1, 2], b: [2, 4] }), []);
 });
 
+test("failure drill: the first child's model is cut and the safety net still delivers a verified activity", async () => {
+  const text = await (await post("/api/adapt", { question: "Are 1/2 and 2/4 equivalent?", fractions: [[1, 2], [2, 4]], learners: ["reading", "visual"], drill: true })).text();
+  const results = [...text.matchAll(/event: result\ndata: (.*)\n/g)].map((m) => JSON.parse(m[1]));
+  const cut = results.find((r) => r.learner === "visual"); // LEARNERS order: visual comes first
+  assert.equal(cut.source, "template");
+  assert.deepEqual(checkSpec(cut.spec, { a: [1, 2], b: [2, 4] }), []);
+  assert.equal(results.find((r) => r.learner === "reading").source, "agents");
+});
+
 test("bad input gets a clear 4xx, never a crash", async () => {
   assert.equal((await post("/api/read", { image: "http://evil/x.png" })).status, 400);
   assert.equal((await post("/api/adapt", { question: "Draw a cat", fractions: [[1, 2]] })).status, 400);

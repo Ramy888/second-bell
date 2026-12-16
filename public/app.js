@@ -108,7 +108,7 @@ $("go").addEventListener("click", async () => {
   const t0 = performance.now();
   const tick = setInterval(() => { $("clock").textContent = ((performance.now() - t0) / 1000).toFixed(1); }, 100);
   try {
-    const res = await fetch("/api/adapt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: question.text, fractions: question.fractions, learners: [...chosen] }) });
+    const res = await fetch("/api/adapt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: question.text, fractions: question.fractions, learners: [...chosen], drill: $("drill").checked }) });
     if (!res.ok) throw new Error((await res.json()).error);
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
     let buf = "", results = [];

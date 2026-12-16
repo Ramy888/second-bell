@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { callAuto } from "../lib/llm.mjs";
+import { callAuto, parseJsonLoose } from "../lib/llm.mjs";
 
 const response = (status, body, served = "accounts/fireworks/models/deepseek-v4p1-flash-1214-ultrafast") =>
   new Response(JSON.stringify(body), { status, headers: { "x-firerouter-served-model": served } });
@@ -42,4 +42,17 @@ test("a hung request times out", async () => {
   const r = await callAuto([], { key: "k", timeoutMs: 50, retries: 0, fetchImpl: hang });
   assert.equal(r.ok, false);
   assert.match(r.error, /timeout after 50 ms/);
+});
+
+test("JSON wrapped in code fences or prose is still read", () => {
+  assert.deepEqual(parseJsonLoose('```json\n{"a":1}\n```'), { a: 1 });
+  assert.deepEqual(parseJsonLoose('Here it is: {"a":{"b":2}} hope it helps'), { a: { b: 2 } });
+  assert.equal(parseJsonLoose('{"a": [1, 2'), null); // truncated
+  assert.equal(parseJsonLoose("no json"), null);
+});
+
+test("a reply cut off by the token cap says so", async () => {
+  const cut = new Response(JSON.stringify({ choices: [{ message: { content: '{"a": [1,' }, finish_reason: "length" }] }), { status: 200 });
+  const r = await callAuto([], { key: "k", fetchImpl: async () => cut });
+  assert.equal(r.error, "model ran out of tokens");
 });

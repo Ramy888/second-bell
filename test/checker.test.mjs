@@ -42,7 +42,7 @@ test("broken shapes are caught", () => {
   assert.match(errs, /step 2: bars/);
   assert.match(errs, /step 3: correct must index/);
   assert.match(errs, /language/);
-  assert.deepEqual(checkSpec({ language: "en", steps: [] }, T), ["needs 3-5 steps"]);
+  assert.deepEqual(checkSpec({ language: "en", steps: [] }, T), ["needs 3-6 steps"]);
   assert.match(checkSpec({ language: "en", steps: [{ type: "dance" }, ...good().steps.slice(1)] }, T).join(), /unknown step type/);
   assert.deepEqual(checkSpec(null, T), ["spec is not an object"]);
 });
