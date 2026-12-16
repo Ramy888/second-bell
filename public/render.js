@@ -9,11 +9,12 @@ export function bar(parts, shaded) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", `0 0 ${w + 4} ${h + 4}`);
   svg.setAttribute("class", "bar");
+  svg.setAttribute("preserveAspectRatio", "none"); // the tablet makes bars taller; outlines stay 2 px
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-label", `${shaded} of ${parts} equal parts shaded`);
   for (let i = 0; i < parts; i++) {
     const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-    Object.entries({ x: 2 + i * pw, y: 2, width: pw, height: h, class: i < shaded ? "on" : "off" }).forEach(([k, v]) => r.setAttribute(k, v));
+    Object.entries({ x: 2 + i * pw, y: 2, width: pw, height: h, class: i < shaded ? "on" : "off", "vector-effect": "non-scaling-stroke" }).forEach(([k, v]) => r.setAttribute(k, v));
     svg.appendChild(r);
   }
   return svg;
@@ -23,16 +24,17 @@ export function bar(parts, shaded) {
 const frac = (t, n, d) => t.digits ? `${n.toLocaleString("ar-EG")}/${d.toLocaleString("ar-EG")}` : `${n}/${d}`;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-function stepView(st, t, onSolved) {
+function stepView(st, t, onSolved, teaser) {
   const box = el("div", "step");
-  if (st.type === "say") { box.append(el("p", "say", st.text)); onSolved(); }
+  if (st.type === "say") { box.append(el("p", "say", st.text)); if (teaser) box.append(teaser); onSolved(); }
   if (st.type === "bars") { box.append(bar(st.parts, st.shaded), el("p", "caption", frac(t, st.shaded, st.parts))); onSolved(); }
   const feedback = el("p", "feedback");
   const answer = (ok, hint, btn) => {
-    feedback.textContent = ok ? t.yes : `${t.again}${hint ? " " + hint : ""}`;
+    feedback.textContent = ok ? `⭐ ${t.yes}` : `${t.again}${hint ? " " + hint : ""}`;
     feedback.className = `feedback ${ok ? "ok" : "no"}`;
-    box.querySelectorAll(".choice").forEach((b) => b.classList.remove("right", "wrong"));
+    box.querySelectorAll(".choice").forEach((b) => b.classList.remove("right", "wrong", "dim"));
     btn?.classList.add(ok ? "right" : "wrong");
+    if (ok) box.querySelectorAll(".choice:not(.right)").forEach((b) => b.classList.add("dim"));
     if (ok) onSolved();
   };
   const labelled = (f) => { const fig = el("figure", "fbar"); fig.append(bar(f.parts, f.shaded), el("figcaption", "", frac(t, f.shaded, f.parts))); return fig; };
@@ -68,11 +70,15 @@ export function renderActivity(root, spec, { compact = false } = {}) {
     const n = spec.steps.length, num = (x) => (t.digits ? x.toLocaleString("ar-EG") : x);
     const progress = el("div", "progressRow");
     const track = el("div", "progress"); track.style.setProperty("--p", `${((i + 1) / n) * 100}%`);
-    progress.append(track, el("span", "stepCount", `${t.step} ${num(i + 1)} ${t.of} ${num(n)}`));
+    progress.append(el("span", "stepCount", `${t.step} ${num(i + 1)} ${t.of} ${num(n)}`), track); // label first: at the start of the reading direction
     const next = el("button", "next", i === spec.steps.length - 1 ? t.end : t.next);
     next.disabled = true;
     next.addEventListener("click", () => { if (i < spec.steps.length - 1) { i++; show(); } else root.replaceChildren(el("p", "done", `⭐ ${t.end}`)); });
-    root.append(progress, stepView(spec.steps[i], t, () => { next.disabled = false; }), next);
+    // the first sentence gets the day's two fractions as a picture (no labels, no answer), so there is something to look at
+    const last = spec.steps.at(-1), first = i === 0 && spec.steps[0].type === "say" && last?.type === "compare";
+    const teaser = first ? Object.assign(el("div", "pair teaser"), { ariaHidden: "true" }) : null;
+    if (teaser) teaser.append(bar(last.left.parts, last.left.shaded), bar(last.right.parts, last.right.shaded));
+    root.append(progress, stepView(spec.steps[i], t, () => { next.disabled = false; }, teaser), next);
   };
   show();
 }

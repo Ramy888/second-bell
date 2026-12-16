@@ -203,3 +203,17 @@ footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 16
 .col h3 small.need { display: block; font-size: 13px; font-weight: 600; color: var(--muted); }
 .boardMode .col h3 small.need { display: inline; margin-left: 8px; }
 .done-strip { align-content: center; }
+/* Tablet: content from the top, big bars, feedback as a pill (Fable round) */
+.big-activity .step { justify-content: flex-start; padding-top: 28px; }
+.big-activity .say { margin-top: 24px; }
+.big-activity .bar { height: 150px; }
+.big-activity .teaser { margin-top: 28px; }
+.big-activity .teaser .bar { height: 120px; }
+.big-activity .fbar figcaption { font-size: 40px; margin-top: 6px; }
+.big-activity .feedback.ok { align-self: center; background: #ebfbee; border: 2px solid var(--ok); border-radius: 999px; padding: 10px 28px; font-size: 34px; }
+.big-activity .feedback.no { align-self: center; background: #fff5f5; border-radius: 16px; padding: 8px 20px; }
+.choice.dim { opacity: .45; box-shadow: none; }
+.big-activity .bar { height: 200px; }
+.big-activity .teaser .bar { height: 180px; }
+.big-activity .pair { gap: 28px; }
+.big-activity .choice { min-height: 96px; }
