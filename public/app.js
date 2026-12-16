@@ -87,7 +87,8 @@ function addEvent(e) {
   if (!col) return;
   if (e.served) served.push(e);
   const st = col.dataset, slot = (s) => col.querySelector(`[data-slot="${s}"]`);
-  const meta = [e.served && e.served.split("-")[0], e.ms && `${(e.ms / 1000).toFixed(1)} s`, e.tps && `${e.tps} tok/s`].filter(Boolean).join(" · ");
+  const rate = e.out && e.out < 100 ? `short reply, ${e.out} tokens` : e.tps && `${e.tps} tok/s`; // tok/s on a tiny reply is mostly time to first token
+  const meta = [e.served && e.served.split("-")[0], e.ms && `${(e.ms / 1000).toFixed(1)} s`, rate].filter(Boolean).join(" · ");
   if (e.phase === "start" && e.agent !== "fallback") {
     if (e.agent === "repair") st.repairing = "1";
     return set(slot(e.agent), "run", e.agent === "repair" && e.note !== "round 1" ? `working… (${e.note})` : "working…");
@@ -111,11 +112,19 @@ function addEvent(e) {
   if (e.agent === "repair") {
     st.repairs = +(st.repairs || 0) + 1;
     const n = st.repairs > 1 ? ` ×${st.repairs}` : "";
-    const same = e.error && slot("builder").querySelector(".note").textContent === e.error; // same cause as the Builder row: don't repeat it
-    return e.phase === "fail" ? set(slot("repair"), "fail", `✕${n}`, meta, same ? "" : e.error) : set(slot("repair"), "ok", `✓${n}`, meta);
+    const same = e.error && slot("builder").querySelector(".note").textContent === e.error;
+    return e.phase === "fail" ? set(slot("repair"), "fail", `✕${n}`, meta, same ? `tried again: same error` : e.error) : set(slot("repair"), "ok", `✓${n}`, meta);
   }
   if (e.agent === "fallback") {
-    col.querySelectorAll(".timeline li.pending, .timeline li.run").forEach((li) => set(li, "skipped", "skipped"));
+    // steps that never got an activity fold into one muted line, so the column reads: failed → retried → safety net
+    const idle = [...col.querySelectorAll(".timeline li.pending, .timeline li.run, .timeline li.skipped")];
+    if (idle.length) {
+      const names = idle.map((li) => li.querySelector(".head").textContent.replace(/^\S+\s/, "").replace(" (code)", ""));
+      idle.forEach((li) => li.remove());
+      const sk = el("li", "skipped"); sk.dataset.slot = "skipped";
+      sk.append(el("span", "head", `Skipped: ${names.join(" · ")}`), el("span", "mark"), el("small", "meta"), el("div", "note", "nothing to check"));
+      col.querySelector(".timeline").append(sk);
+    }
     const li = el("li", "safety"); li.dataset.slot = "fallback";
     li.append(el("span", "head", "🛟 Safety net (code)"), el("span", "mark", "✓ delivered"), el("small", "meta"), el("div", "note"));
     col.querySelector(".timeline").append(li);
@@ -125,7 +134,7 @@ function addEvent(e) {
 function addResult(r, session) {
   const box = document.querySelector(`#col-${r.learner} .result`);
   document.querySelectorAll(`#col-${r.learner} .timeline li.pending`).forEach((li) => set(li, "skipped", "not needed"));
-  const badge = el("p", `badge ${r.source}`, r.source === "agents" ? `✅ Ready in ${(r.ms / 1000).toFixed(1)} s · math verified` : `🛟 Safety net delivered · math verified`);
+  const badge = el("p", `badge ${r.source}`, r.source === "agents" ? `✅ Ready in ${(r.ms / 1000).toFixed(1)} s · math verified` : `🛟 Safety net delivered ${r.ms < 100 ? "instantly" : `in ${(r.ms / 1000).toFixed(1)} s`} · math verified`);
   if (r.source !== "agents") badge.append(el("small", "", r.reason));
   const last = el("div", "activity preview"); renderActivity(last, { ...r.spec, steps: r.spec.steps.slice(-1) }, { compact: true });
   const all = el("div", "activity preview"); renderActivity(all, r.spec, { compact: true });
@@ -150,7 +159,8 @@ function nexusPanel(totalMs) {
     const uf = m.includes("ultrafast");
     const tile = el("div", `tile${uf ? " uf" : ""}`);
     const info = el("div", "info");
-    info.append(el("span", "model", m), el("small", "", `median of ${t.length} ${t.length === 1 ? "step" : "steps"}`));
+    const short = Object.assign(el("span", "model", m.replace(/-ultrafast$/, "").replace(/-\d{4}$/, "")), { title: m }); // full id on hover; the badge says Ultra-fast
+    info.append(short, el("small", "", `median of ${t.length} ${t.length === 1 ? "step" : "steps"}`));
     if (uf) info.querySelector("small").append(" ", el("span", "ufBadge", "⚡ Ultra-fast"));
     tile.append(el("b", "", `${med} tok/s`), info);
     tiles.append(tile);
@@ -175,6 +185,7 @@ $("go").addEventListener("click", async () => {
   $("nexus").hidden = true; served.length = 0;
   $("go").disabled = true; $("goStatus").className = "status"; $("goStatus").textContent = "Agents are building one activity per child…";
   const t0 = performance.now();
+  document.querySelector(".clock").classList.remove("idle");
   const tick = setInterval(() => { $("clock").textContent = ((performance.now() - t0) / 1000).toFixed(1); }, 100);
   try {
     const res = await fetch("/api/adapt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: question.text, fractions: question.fractions, learners: [...chosen], drill: $("drill").checked }) });

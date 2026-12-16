@@ -24,6 +24,8 @@ export function bar(parts, shaded) {
 const frac = (t, n, d) => t.digits ? `${n.toLocaleString("ar-EG")}/${d.toLocaleString("ar-EG")}` : `${n}/${d}`;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
+const labelled = (t, f) => { const fig = el("figure", "fbar"); fig.append(bar(f.parts, f.shaded), el("figcaption", "", frac(t, f.shaded, f.parts))); return fig; };
+
 function stepView(st, t, onSolved, teaser) {
   const box = el("div", "step");
   if (st.type === "say") { box.append(el("p", "say", st.text)); if (teaser) box.append(teaser); onSolved(); }
@@ -37,10 +39,9 @@ function stepView(st, t, onSolved, teaser) {
     if (ok) box.querySelectorAll(".choice:not(.right)").forEach((b) => b.classList.add("dim"));
     if (ok) onSolved();
   };
-  const labelled = (f) => { const fig = el("figure", "fbar"); fig.append(bar(f.parts, f.shaded), el("figcaption", "", frac(t, f.shaded, f.parts))); return fig; };
   if (st.type === "compare") {
     const pair = el("div", "pair");
-    pair.append(labelled(st.left), labelled(st.right));
+    pair.append(labelled(t, st.left), labelled(t, st.right));
     const btns = el("div", "choices");
     for (const k of ["left", "same", "right"]) {
       const b = el("button", "choice", t[k]);
@@ -74,10 +75,10 @@ export function renderActivity(root, spec, { compact = false } = {}) {
     const next = el("button", "next", i === spec.steps.length - 1 ? t.end : t.next);
     next.disabled = true;
     next.addEventListener("click", () => { if (i < spec.steps.length - 1) { i++; show(); } else root.replaceChildren(el("p", "done", `⭐ ${t.end}`)); });
-    // the first sentence gets the day's two fractions as a picture (no labels, no answer), so there is something to look at
+    // the first sentence gets the day's two fractions as a labelled picture (no question, no answer), so there is something to look at
     const last = spec.steps.at(-1), first = i === 0 && spec.steps[0].type === "say" && last?.type === "compare";
     const teaser = first ? Object.assign(el("div", "pair teaser"), { ariaHidden: "true" }) : null;
-    if (teaser) teaser.append(bar(last.left.parts, last.left.shaded), bar(last.right.parts, last.right.shaded));
+    if (teaser) teaser.append(labelled(t, last.left), labelled(t, last.right));
     root.append(progress, stepView(spec.steps[i], t, () => { next.disabled = false; }, teaser), next);
   };
   show();

@@ -217,3 +217,15 @@ footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 16
 .big-activity .teaser .bar { height: 180px; }
 .big-activity .pair { gap: 28px; }
 .big-activity .choice { min-height: 96px; }
+/* Fable round 2 */
+.clock.idle span { color: #c9ccd1; }                  /* nothing measured yet */
+.boardMode .clock span { font-size: 40px; }          /* the result stays the hero number */
+.timeline li.safety, .badge.template { background: #e7f5ff; color: #1c3d7a; border-left: 4px solid #4c6ef5; } /* code delivered it: the code colour, not the issue amber */
+.tile .model { white-space: nowrap; }
+.big-activity .say, .big-activity .prompt { text-align: start; font-size: 30px; font-weight: 700; }
+.big-activity .teaser { margin-top: 20px; }
+.choice.dim { opacity: 1; color: #495057; background: #f8f9fa; border-color: #dee2e6; box-shadow: none; }
+.choice.right { box-shadow: 0 3px 0 #2b8a3e; }
+.big-activity .step { justify-content: center; padding-top: 0; }  /* the content block sits in the middle of the space above the button */
+.big-activity .say, .big-activity .prompt { font-size: 34px; line-height: 1.35; }
+.big-activity .say { margin-top: 0; }
