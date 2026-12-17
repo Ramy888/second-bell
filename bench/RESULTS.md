@@ -73,3 +73,19 @@ Each child's activity now goes to the teacher the moment it's ready (no waiting 
 - Load also improved between the two runs (Ultra-fast median 176 → 261 tok/s), so not all of the gain is the prompt; the check-failure count (14 → 3) is the part the prompt explains.
 - Still on every chain: the Examiner found something to fix in 36 of 37 reviews, so nearly every child gets one Repair round (Builder → Examiner → Repair ≈ 3 sequential model calls).
 - 40/40 built by the agents in both runs.
+
+## Standard vs Ultra-fast, same model (Dec 17, ~02:30 Cairo, Fireworks platform serverless)
+
+Same app, same prompts, same worksheet (3/4 vs 2/3), 10 runs each. Only the model ID changes:
+`accounts/fireworks/models/deepseek-v4p1-flash-1214` (Standard) vs `accounts/fireworks/routers/deepseek-v4p1-flash-1214-ultrafast`.
+Run with `SB_MODEL=<id> node bench/run.mjs 10 <label> 3/4 2/3` and a platform key (Nexus Pro only accepts `auto`).
+
+| | Standard | Ultra-fast |
+|---|---|---|
+| Photo → 4 checked activities (median) | 23.0 s | 3.7 s |
+| Worksheet read (median) | 1.8 s | 0.5 s |
+| Classes ready within 12 s | 0 / 10 | 10 / 10 |
+| Activities built by agents | 39 / 40 | 40 / 40 |
+| Median tokens/s | 114 (118 calls) | 615 (119 calls) |
+
+Raw files: `bench/out/platform-standard-1797467162659.json`, `bench/out/platform-ultrafast-1797467215705.json`.
