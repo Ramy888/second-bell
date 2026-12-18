@@ -145,6 +145,15 @@ function addResult(r, session) {
     const a = await (await fetch("/api/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session, learner: r.learner }) })).json();
     const link = el("a", "link", "📲 Open on the child's tablet"); link.href = a.url; link.target = "_blank";
     approve.replaceWith(link);
+    // Wait for the tablet's report: did the child understand, or does the teacher need to step in?
+    const poll = setInterval(async () => {
+      const res = (await (await fetch(`/api/activity/${a.id}`)).json()).result;
+      if (!res) return;
+      clearInterval(poll);
+      const n = NAMES[r.learner], tries = res.wrong === 1 ? "1 wrong try" : `${res.wrong} wrong tries`;
+      // the result takes the link's place: one line, so the board still fits one screen
+      link.replaceWith(el("p", `childStatus ${res.understood ? "ok" : "help"}`, res.understood ? `✓ ${n} got it${res.wrong ? ` · ${tries}` : " first try"}` : `⚠ Check in with ${n} · ${tries}`));
+    }, 2000);
   });
   box.append(badge);
   document.querySelector(`#col-${r.learner} .approveBox`).replaceChildren(approve);

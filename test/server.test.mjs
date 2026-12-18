@@ -79,3 +79,16 @@ test("each child's activity is sent the moment it is ready, and can be approved 
     await reader.cancel();
   } finally { s.close(); }
 });
+
+test("the tablet reports how the child did, and the teacher can read it", async () => {
+  const q = (await (await post("/api/read", { image: "data:image/png;base64,AAAA" })).json()).questions[0];
+  const res = await post("/api/adapt", { question: q.text, fractions: q.fractions, learners: ["visual"] });
+  const { session } = [...(await res.text()).matchAll(/event: done\ndata: (.*)\n\n/g)].map((m) => JSON.parse(m[1]))[0];
+  const { id } = await (await post("/api/approve", { session, learner: "visual" })).json();
+  assert.equal((await fetch(`${base}/api/activity/${id}`).then((r) => r.json())).result, undefined);
+  assert.equal((await post(`/api/activity/${id}/result`, { wrong: "x", lastFirstTry: true })).status, 400);
+  assert.equal((await post("/api/activity/nope/result", { wrong: 0, lastFirstTry: true })).status, 404);
+  assert.deepEqual(await (await post(`/api/activity/${id}/result`, { wrong: 3, lastFirstTry: false })).json(), { wrong: 3, lastFirstTry: false, understood: false });
+  assert.equal((await fetch(`${base}/api/activity/${id}`).then((r) => r.json())).result.understood, false);
+  assert.equal((await (await post(`/api/activity/${id}/result`, { wrong: 0, lastFirstTry: true })).json()).understood, true);
+});

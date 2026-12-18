@@ -17,6 +17,7 @@ photo ──► Reader ──► question + fractions
                safety-net template (always valid)
                          ▼
           teacher reviews ──► Approve ──► link for the child's tablet
+                                                  └──► child finishes ──► board shows "✓ got it" or "⚠ check in"
 ```
 
 | Agent | Who | Job |

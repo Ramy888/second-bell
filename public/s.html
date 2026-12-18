@@ -14,7 +14,9 @@
     const id = new URLSearchParams(location.search).get("id");
     const r = await fetch(`/api/activity/${encodeURIComponent(id || "")}`);
     if (!r.ok) root.textContent = "This activity is not available. Ask your teacher.";
-    else renderActivity(root, (await r.json()).spec);
+    else renderActivity(root, (await r.json()).spec, {
+      onDone: (result) => fetch(`/api/activity/${encodeURIComponent(id)}/result`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(result) }),
+    });
   </script>
 </body>
 </html>

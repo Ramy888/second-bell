@@ -75,6 +75,17 @@ export function makeServer({ llm = process.env.SECOND_BELL_MOCK ? mockLlm() : ca
         return json(res, 200, { id, url: `/s.html?id=${id}` });
       }
 
+      // The tablet reports how the child did, so the teacher knows who still needs help.
+      const done = url.pathname.match(/^\/api\/activity\/([\w-]+)\/result$/);
+      if (req.method === "POST" && done) {
+        const a = approved.get(done[1]);
+        if (!a) return json(res, 404, { error: "activity not found" });
+        const { wrong, lastFirstTry } = await readBody(req);
+        if (!Number.isInteger(wrong) || wrong < 0 || typeof lastFirstTry !== "boolean") return json(res, 400, { error: "wrong (integer >= 0) and lastFirstTry (boolean) are required" });
+        a.result = { wrong, lastFirstTry, understood: lastFirstTry && wrong <= 1 };
+        return json(res, 200, a.result);
+      }
+
       const m = url.pathname.match(/^\/api\/activity\/([\w-]+)$/);
       if (req.method === "GET" && m) return approved.has(m[1]) ? json(res, 200, approved.get(m[1])) : json(res, 404, { error: "activity not found" });
 

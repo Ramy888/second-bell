@@ -44,7 +44,7 @@ const spoken = (cls, text, t, big) => { const p = el("p", cls, text); const b = 
 
 const labelled = (t, f) => { const fig = el("figure", "fbar"); const cap = el("figcaption"); cap.append(stacked(t, f.shaded, f.parts)); fig.append(bar(f.parts, f.shaded), cap); return fig; };
 
-function stepView(st, t, onSolved, teaser, big = false) {
+function stepView(st, t, onSolved, teaser, big = false, onWrong = () => {}) {
   const box = el("div", "step");
   if (st.type === "say") { box.append(spoken("say", st.text, t, big)); if (teaser) box.append(teaser); onSolved(); }
   if (st.type === "bars") { const c = el("p", "caption"); c.append(stacked(t, st.shaded, st.parts)); box.append(bar(st.parts, st.shaded), c); onSolved(); }
@@ -55,7 +55,7 @@ function stepView(st, t, onSolved, teaser, big = false) {
     box.querySelectorAll(".choice").forEach((b) => b.classList.remove("right", "wrong", "dim"));
     btn?.classList.add(ok ? "right" : "wrong");
     if (ok) box.querySelectorAll(".choice:not(.right)").forEach((b) => b.classList.add("dim"));
-    if (ok) onSolved();
+    if (ok) onSolved(); else onWrong();
   };
   if (st.type === "compare") {
     const pair = el("div", "pair");
@@ -77,13 +77,14 @@ function stepView(st, t, onSolved, teaser, big = false) {
 }
 
 // Plays the activity one step at a time. `compact` shows every step at once (teacher preview).
-export function renderActivity(root, spec, { compact = false } = {}) {
+// onDone({ wrong, lastFirstTry }) fires when the child finishes: wrong answers in all, and whether the last question (the worksheet's own) was right first time.
+export function renderActivity(root, spec, { compact = false, onDone } = {}) {
   const t = T[spec.language] || T.en;
   root.innerHTML = "";
   root.dir = spec.language === "ar-EG" ? "rtl" : "ltr";
   root.lang = spec.language === "ar-EG" ? "ar" : "en";
   if (compact) { spec.steps.forEach((st) => root.append(stepView(st, t, () => {}))); return; }
-  let i = 0;
+  let i = 0, wrong = 0, lastWrong = 0;
   const show = () => {
     root.innerHTML = "";
     const n = spec.steps.length, num = (x) => (t.digits ? x.toLocaleString("ar-EG") : x);
@@ -92,12 +93,12 @@ export function renderActivity(root, spec, { compact = false } = {}) {
     progress.append(el("span", "stepCount", `${t.step} ${num(i + 1)} ${t.of} ${num(n)}`), track); // label first: at the start of the reading direction
     const next = el("button", "next", i === spec.steps.length - 1 ? t.end : t.next);
     next.disabled = true;
-    next.addEventListener("click", () => { if (i < spec.steps.length - 1) { i++; show(); } else root.replaceChildren(el("p", "done", `⭐ ${t.end}`)); });
+    next.addEventListener("click", () => { if (i < spec.steps.length - 1) { i++; show(); } else { root.replaceChildren(el("p", "done", `⭐ ${t.end}`)); onDone?.({ wrong, lastFirstTry: lastWrong === 0 }); } });
     // the first sentence gets the day's two fractions as a labelled picture (no question, no answer), so there is something to look at
     const last = spec.steps.at(-1), first = i === 0 && spec.steps[0].type === "say" && last?.type === "compare";
     const teaser = first ? Object.assign(el("div", "pair teaser"), { ariaHidden: "true" }) : null;
     if (teaser) teaser.append(labelled(t, last.left), labelled(t, last.right));
-    root.append(progress, stepView(spec.steps[i], t, () => { next.disabled = false; }, teaser, root.classList.contains("big-activity")), next);
+    root.append(progress, stepView(spec.steps[i], t, () => { next.disabled = false; }, teaser, root.classList.contains("big-activity"), () => { wrong++; if (i === spec.steps.length - 1) lastWrong++; }), next);
   };
   show();
 }
