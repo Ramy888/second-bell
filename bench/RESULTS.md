@@ -74,6 +74,23 @@ Each child's activity now goes to the teacher the moment it's ready (no waiting 
 - Still on every chain: the Examiner found something to fix in 36 of 37 reviews, so nearly every child gets one Repair round (Builder → Examiner → Repair ≈ 3 sequential model calls).
 - 40/40 built by the agents in both runs.
 
+## Latest Nexus Auto sample (2026-12-17 ~02:07 Cairo)
+
+Question 3/4 vs 2/3, 10 runs, `model: "auto"`. Raw: `bench/out/after0200-3v4-1797466004918.json`. **This is the sample the README quotes.**
+- Photo → 4 checked activities: **median 9.8 s, 8/10 under 12 s, slowest 14.3 s** (build median 8.0 s, read median 1.6 s, 10/10 worksheets read correctly).
+- First child ready: median 5.5 s. Built by the agents: 40/40.
+- Served: `deepseek-v4p1-flash-1214-ultrafast` 106 of 120 calls, median 268 tok/s; `glm-5p3` 14 calls, median 70 tok/s.
+
+All photo → ready samples of the app on Nexus Auto, in order (experiments left out):
+
+| Sample | Median | Under 12 s | Slowest |
+|---|---|---|---|
+| `head-ultrafast-3v4` | 12.5 s | 5/10 | 23.3 s |
+| `head-excap-3v4` (Examiner capped) | 9.7 s | 10/10 | 10.7 s |
+| `perchild-3v4` | 19.4 s | 0/10 | 24.4 s |
+| `perchild-steps-3v4` (4-5 steps) | 11.2 s | 7/10 | 18.5 s |
+| `after0200-3v4` (latest) | 9.8 s | 8/10 | 14.3 s |
+
 ## Standard vs Ultra-fast, same model (Dec 17, ~02:30 Cairo, Fireworks platform serverless)
 
 Same app, same prompts, same worksheet (3/4 vs 2/3), 10 runs each. Only the model ID changes:
@@ -82,7 +99,8 @@ Run with `SB_MODEL=<id> node bench/run.mjs 10 <label> 3/4 2/3` and a platform ke
 
 | | Standard | Ultra-fast |
 |---|---|---|
-| Photo → 4 checked activities (median) | 23.0 s | 3.7 s |
+| Photo → 4 checked activities (median) | 25.7 s | 4.5 s |
+| Build only, after the photo is read (median) | 23.0 s | 3.7 s |
 | Worksheet read (median) | 1.8 s | 0.5 s |
 | Classes ready within 12 s | 0 / 10 | 10 / 10 |
 | Activities built by agents | 39 / 40 | 40 / 40 |

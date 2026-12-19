@@ -2,7 +2,7 @@
 
 **When a lesson doesn't land for some children, the teacher photographs the worksheet, picks who didn't get it and why, and each child gets their own checked activity before the class moves on.**
 
-Measured on 2026-12-16 at 04:00 Cairo (20 class runs over two worksheet questions, Fireworks Nexus Auto with Ultra-fast on): **4 personalised, math-verified activities in a median 7.1-7.2 s, every class under 12 s, 80 of 80 built by the agents.** From the worksheet photo to 4 checked activities, worksheet reading included: **median 9.7 s, 10 of 10 under 12 s** in one 10-run sample; an earlier sample the same afternoon, before the Examiner cap, measured 12.5 s and 5 of 10 (the gap is mostly which model Auto picked under load). Details and raw data: [`bench/RESULTS.md`](bench/RESULTS.md).
+Measured on 2026-12-17 (latest sample, 10 class runs, Fireworks Nexus Auto): from the worksheet photo to 4 personalised, math-verified activities in a **median 9.8 s; 8 of 10 runs under 12 s, slowest 14.3 s; 40 of 40 built by the agents.** Times move with load and with the model Auto picks: medians across our five Nexus Auto photo samples of the app ran from 9.7 s to 19.4 s. On the same model with only the speed mode changed, Standard took 25.7 s and Ultra-fast 4.5 s. Every sample is in [`bench/RESULTS.md`](bench/RESULTS.md).
 
 ## How it works
 
@@ -34,7 +34,7 @@ Activities are declarative JSON (`say`, `bars`, `choice`, `compare`) drawn by tr
 
 ## Why speed matters here
 
-Each child's chain is 3-5 model calls **in sequence**, so output speed adds up. The teacher has the minute while the class copies the next exercise. With Nexus Auto routing to `deepseek-v4p1-flash-1214-ultrafast` at a median 300-410 tok/s, the whole class is usually ready in 7-11 s (median build 7.1-10.9 s across samples). The Examiner runs with `reasoning_effort: "none"` (measured: median 9.8 s → 7.1 s, review failures 9 → 0). Normal-speed numbers will be added after the baseline run.
+Each child's chain is 3-5 model calls **in sequence**, so output speed adds up. The teacher has the minute while the class copies the next exercise. With Nexus Auto routing to `deepseek-v4p1-flash-1214-ultrafast` at a median 268 tok/s in the latest sample (176-421 across samples), four activities took a median 8.0 s to build after the photo was read. The Examiner runs with `reasoning_effort: "none"` (measured: median 9.8 s → 7.1 s, review failures 9 → 0). Same model, same prompts, Standard instead of Ultra-fast: photo to 4 activities goes from a median 4.5 s to 25.7 s (Fireworks serverless, 10 runs each).
 
 ## Fireworks Nexus use
 
@@ -72,8 +72,8 @@ On macOS with the Nexus CLI signed in, the key is in the Keychain:
 
 ## Measured vs not measured
 
-- **Measured:** wall time, agent-built vs safety-net counts, served models and tokens per second (`bench/`).
-- **Not measured yet:** the normal-speed baseline; learning outcomes with real children; teacher time saved in a real classroom.
+- **Measured:** wall time, agent-built vs safety-net counts, served models, tokens per second, and Standard vs Ultra-fast on the same model (`bench/`).
+- **Not measured yet:** learning outcomes with real children; teacher time saved in a real classroom.
 
 ## AI assistance
 
